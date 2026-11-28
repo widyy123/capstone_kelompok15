@@ -1,0 +1,10 @@
+﻿.venv/
+venv/
+__pycache__/
+*.py[cod]
+dataset/
+model_lama/
+hasil_evaluasi/
+*.h5
+*.keras
+*.zip
