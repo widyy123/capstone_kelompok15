@@ -1,16 +1,35 @@
-<<<<<<< Updated upstream
-﻿# BurnScan — Deteksi Dini Tingkat Keparahan Luka Bakar & Edukasi Penanganan Awal
-=======
-﻿## Catatan Pengembangan dan Kontribusi Tim
->>>>>>> Stashed changes
+# BurnScan — Deteksi Dini Tingkat Keparahan Luka Bakar & Edukasi Penanganan Awal
 
-Repositori proyek Capstone Project Kelompok 15 (**BurnScan**) berbasis Python, Flask, OpenCV, dan CNN (*MobileNetV2*).
+BurnScan merupakan aplikasi berbasis web yang dikembangkan sebagai bagian dari Capstone Project Kelompok 15. Aplikasi ini bertujuan memberikan indikasi awal tingkat keparahan luka bakar melalui klasifikasi gambar serta menyediakan informasi edukasi mengenai penanganan awal luka bakar.
 
-<<<<<<< Updated upstream
-## Catatan Pengembangan
-- **Pengembang Utama Sistem & Kode:** Widya Rustri Pratiwi (@widyy123) — menyusun struktur aplikasi, skrip pelatihan & evaluasi model, pembersihan/pengecekan dataset, serta integrasi aplikasi web (pp.py).
-- **Kontribusi Tim:** Penyesuaian UI/UX dan penambahan data dilakukan bersama anggota tim.
-=======
+Proyek ini dikembangkan menggunakan Python, Flask, OpenCV, dan algoritma **Convolutional Neural Network (CNN)** dengan arsitektur **MobileNetV2**.
+
+## Teknologi yang Digunakan
+
+- **Python** — Bahasa pemrograman utama.
+- **Flask** — Framework pengembangan aplikasi web.
+- **TensorFlow/Keras** — Pengembangan dan implementasi model CNN.
+- **MobileNetV2** — Arsitektur CNN untuk klasifikasi gambar.
+- **OpenCV** — Pengolahan gambar.
+- **HTML, CSS, JavaScript** — Pengembangan antarmuka website.
+- **Git & GitHub** — Pengelolaan versi dan kolaborasi tim.
+
+## Kategori Klasifikasi
+
+Sistem BurnScan menggunakan lima kategori klasifikasi:
+
+1. `first_degree` — Luka bakar derajat 1.
+2. `second_degree` — Luka bakar derajat 2.
+3. `third_degree` — Luka bakar derajat 3.
+4. `normal_skin` — Kulit normal atau tidak mengalami luka bakar.
+5. `objek_tidak_dikenali` — Gambar yang tidak termasuk kategori kulit normal maupun luka bakar.
+
+## Catatan Pengembangan dan Kontribusi Tim
+
+Pengembangan aplikasi BurnScan dilakukan secara kolaboratif oleh anggota Capstone Project Kelompok 15.
+
+### 1. Pengembang Utama Sistem dan Model CNN
+
 **Widya Rustri Pratiwi (@widyy123)**
 
 Kontribusi:
@@ -29,7 +48,7 @@ Kontribusi:
 - Berkontribusi dalam penyusunan, pengembangan, dan penyempurnaan struktur utama aplikasi BurnScan.
 - Mengembangkan serta menyesuaikan kode aplikasi berbasis Python dan Flask.
 - Berkontribusi dalam pengembangan dan integrasi sistem klasifikasi gambar pada aplikasi web.
-- Mengembangkan sistem klasifikasi Convolutional Neural Network (CNN) dari 4 kelas menjadi 5 kelas.
+- Mengembangkan sistem klasifikasi CNN dari empat kelas menjadi lima kelas.
 - Menambahkan kategori baru `objek_tidak_dikenali` untuk membantu model mengenali gambar di luar kategori kulit dan luka bakar.
 - Memperbarui `train_model.py` agar mendukung pelatihan CNN lima kelas menggunakan arsitektur MobileNetV2.
 - Menyesuaikan konfigurasi pelatihan model, termasuk proses fine-tuning dan pembobotan kelas.
@@ -50,7 +69,43 @@ Kontribusi:
 - Membuat Pull Request untuk mengintegrasikan pembaruan CNN lima kelas ke branch utama `main`.
 - Berkontribusi dalam penyusunan dokumentasi teknis dan pembaruan README proyek BurnScan.
 
-### 3. Kontribusi Anggota Tim Lainnya
+### 3. Pengembangan Frontend dan UI/UX Website
 
-Pengembangan tampilan website, penyesuaian UI/UX, pengumpulan dataset, pengujian sistem, serta pengembangan fitur pendukung dilakukan secara kolaboratif oleh anggota Capstone Project Kelompok 15.
->>>>>>> Stashed changes
+**Algedian Syahtria Wangsa**
+
+Kontribusi:
+- Melakukan pengembangan dan pembaruan tampilan antarmuka website BurnScan.
+- Memperbarui dan menyesuaikan kode CSS untuk meningkatkan tampilan visual aplikasi.
+- Melakukan penyempurnaan desain dan tata letak elemen antarmuka website.
+- Menyesuaikan tampilan halaman agar lebih konsisten dengan konsep desain aplikasi BurnScan.
+- Melakukan pemeliharaan dan penyesuaian kode frontend sesuai kebutuhan pengembangan sistem.
+- Mengelola perubahan kode menggunakan Git.
+- Melakukan Git Commit dan Git Push untuk mengunggah hasil pembaruan frontend ke repository GitHub.
+- Berkontribusi dalam pembaruan dokumentasi proyek melalui README.
+
+### 4. Kolaborasi Anggota Tim Lainnya
+
+Pengembangan tampilan website, penyesuaian UI/UX, pengumpulan dataset, pengujian sistem, serta pengembangan fitur pendukung lainnya dilakukan secara kolaboratif oleh anggota Capstone Project Kelompok 15.
+
+## Hasil Evaluasi Model
+
+Berdasarkan pengujian yang telah dilakukan pada pengembangan model CNN lima kelas:
+
+- Arsitektur model: MobileNetV2.
+- Jumlah kategori: 5 kelas.
+- Jumlah data pengujian: 297 gambar.
+- Akurasi pengujian: 87,21%.
+
+Hasil evaluasi tersebut merupakan hasil pengujian pada dataset yang digunakan dalam pengembangan proyek dan bukan merupakan jaminan akurasi untuk seluruh kondisi penggunaan nyata.
+
+## Catatan
+
+BurnScan merupakan aplikasi untuk edukasi dan indikasi awal tingkat keparahan luka bakar. Hasil klasifikasi bukan merupakan diagnosis medis dan tidak menggantikan pemeriksaan oleh tenaga medis profesional.
+
+## Capstone Project
+
+**Kelompok 15 — A Capstone**
+
+Program Studi Teknik Informatika  
+Universitas Bengkulu
+
