@@ -33,13 +33,21 @@ Pengembangan aplikasi BurnScan dilakukan secara kolaboratif oleh anggota Capston
 **Widya Rustri Pratiwi (@widyy123)**
 
 Kontribusi:
-- Menyusun dan mengembangkan struktur utama aplikasi BurnScan.
-- Mengembangkan kode utama aplikasi berbasis Python dan Flask.
-- Menyusun skrip pelatihan dan evaluasi model CNN.
-- Melakukan pembersihan dan pengecekan dataset.
-- Mengintegrasikan model CNN dengan aplikasi web.
-- Mengembangkan dan melakukan pemeliharaan sistem aplikasi.
-
+- Menginisiasi dan menyusun arsitektur utama sistem aplikasi web BurnScan berbasis klien-server (stateless tanpa login).
+- Membangun fondasi kode utama aplikasi backend menggunakan Python dan Flask pada app.py.
+- Merancang dan mengimplementasikan sistem routing halaman utama serta endpoint pemrosesan dan prediksi citra pada app.py.
+- Membangun mekanisme validasi berkas masukan pada server (pengecekan ekstensi JPG, PNG, WEBP, batas ukuran maksimal 5 MB, serta penanganan galat/error handling).
+- Menyusun dan mengimplementasikan modul logika praproses citra (preprocessing) menggunakan OpenCV (konversi ruang warna ke RGB, resize ke 224×224 piksel, dan normalisasi nilai piksel ke rentang 0–1) agar seragam antara tahap pelatihan dan inferensi.
+- Melakukan pengumpulan dataset sekunder awal citra luka bakar dari repositori terbuka serta menyusun struktur direktori dataset (train, validation, dan test).
+- Menyusun skrip cek_dataset.py untuk memverifikasi kelengkapan berkas, dimensi citra, dan distribusi jumlah sampel pada setiap kelas.
+- Menyusun skrip bersihkan_dataset_duplikat.py untuk mendeteksi dan menghapus citra yang rusak atau duplikat sebelum proses pelatihan model.
+- Mengembangkan skrip pelatihan model CNN (train_model.py) menggunakan pendekatan Transfer Learning MobileNetV2 dengan bobot ImageNet.
+- Menerapkan strategi pelatihan dua tahap (feature extraction dan fine-tuning lapisan atas) serta augmentasi data (rotasi, flip, zoom) untuk mencegah overfitting dan menyeimbangkan pembelajaran antarkelas.
+- Mengembangkan skrip pengujian dan evaluasi performa model (evaluasi_model.py) untuk menghasilkan metrik akurasi, presisi, recall, F1-score, serta confusion matrix.
+- Menyusun dan mengintegrasikan kamus konten edukasi pertolongan pertama (EDUKASI) yang memuat deskripsi tingkat keparahan, langkah penanganan awal yang aman, larangan penanganan, tanda bahaya klinis, serta penafian (disclaimer) medis berdasarkan pedoman NHS, St John Ambulance, dan American Burn Association.
+- Mengintegrasikan model CNN terlatih ke dalam alur aplikasi web agar dapat memproses unggahan foto maupun tangkapan kamera secara langsung beserta penyajian skor keyakinan (confidence score).
+- Menginisiasi dan mengelola repositori utama GitHub proyek (widyy123/capstone15_final), mengonfigurasi berkas .gitignore, melakukan peninjauan dan penggabungan (merge) Pull Request ke cabang main, serta menjaga stabilitas kode utama.
+  
 ### 2. Pengembangan Sistem, Struktur Aplikasi, dan CNN
 
 **Alfi Wiradinata (@AlfiWiradinata1911)**
