@@ -1,10 +1,11 @@
 
-from pathlib import Path
-from io import BytesIO
-import base64
 import json
-import os
+import sqlite3
+from io import BytesIO
+from pathlib import Path
+from datetime import datetime
 
+import cv2
 import numpy as np
 import tensorflow as tf
 
@@ -12,37 +13,27 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 from flask import (
     Flask,
+    jsonify,
     render_template,
-    request
+    request,
+    send_file
 )
+from werkzeug.exceptions import RequestEntityTooLarge
 
-# ==========================================
-# KONFIGURASI APLIKASI
-# ==========================================
 
-app = Flask(__name__)
-
-app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
+# ============================================
+# 1. KONFIGURASI BURNSCAN
+# ============================================
 
 BASE_DIR = Path(__file__).resolve().parent
-MODEL_DIR = BASE_DIR / "model"
 
+MODEL_DIR = BASE_DIR / "model"
 MODEL_PATH = MODEL_DIR / "burn_cnn.keras"
-LABELS_PATH = MODEL_DIR / "labels.json"
+LABEL_PATH = MODEL_DIR / "labels.json"
+DATABASE_PATH = BASE_DIR / "burnscan.db"
 
 IMAGE_SIZE = (224, 224)
-
-ALLOWED_EXTENSIONS = {
-    "jpg", "jpeg", "png", "webp"
-}
-
-# ==========================================
-# DAFTAR 5 KELAS CNN BURNSCAN
-# ==========================================
-
-# Harus sama persis dengan:
-# 1. train_model.py
-# 2. model/labels.json
+MAX_FILE_SIZE = 5 * 1024 * 1024
 
 EXPECTED_CLASSES = [
     "Level_1",
@@ -52,609 +43,593 @@ EXPECTED_CLASSES = [
     "objek_tidak_dikenali"
 ]
 
-# Nama hasil yang tampil di website.
-# Empat nama lama dipertahankan agar tetap
-# kompatibel dengan template deteksi.html.
+ALLOWED_FORMATS = {
+    "JPEG",
+    "PNG",
+    "WEBP"
+}
 
-DISPLAY_NAMES = {
-    "Level_1": "Level 1",
-    "Level_2": "Level 2",
-    "Level_3": "Level 3",
+Image.MAX_IMAGE_PIXELS = 20_000_000
+
+app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = MAX_FILE_SIZE
+
+cnn_model = None
+class_names = None
+
+
+# ============================================
+# 2. DATABASE RIWAYAT
+# ============================================
+
+def init_database():
+    with sqlite3.connect(DATABASE_PATH) as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS riwayat (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                nama_file TEXT NOT NULL,
+                kelas TEXT NOT NULL,
+                label TEXT NOT NULL,
+                confidence REAL NOT NULL,
+                hue REAL NOT NULL,
+                saturation REAL NOT NULL,
+                value REAL NOT NULL,
+                tanggal TEXT NOT NULL
+            )
+        """)
+
+
+def save_history(filename, prediction, hsv):
+    with sqlite3.connect(DATABASE_PATH) as conn:
+        cursor = conn.execute("""
+            INSERT INTO riwayat (
+                nama_file, kelas, label, confidence,
+                hue, saturation, value, tanggal
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            filename,
+            prediction["kelas"],
+            prediction["label"],
+            prediction["confidence"],
+            hsv["hue"],
+            hsv["saturation"],
+            hsv["value"],
+            datetime.now().isoformat(
+                timespec="seconds"
+            )
+        ))
+        return cursor.lastrowid
+
+
+init_database()
+
+
+# ============================================
+# 3. MEMUAT MODEL DAN LABEL ASLI
+# ============================================
+
+def load_burnscan_model():
+    global cnn_model, class_names
+
+    if cnn_model is not None:
+        return cnn_model
+
+    if not MODEL_PATH.is_file():
+        raise FileNotFoundError(
+            "Model CNN tidak ditemukan: "
+            f"{MODEL_PATH}. "
+            "Pastikan model/burn_cnn.keras tersedia."
+        )
+
+    if not LABEL_PATH.is_file():
+        raise FileNotFoundError(
+            "File label tidak ditemukan: "
+            f"{LABEL_PATH}. "
+            "Gunakan labels.json dari training yang sama."
+        )
+
+    with open(
+        LABEL_PATH, "r", encoding="utf-8"
+    ) as file:
+        labels = json.load(file)
+
+    if not isinstance(labels, list):
+        raise RuntimeError(
+            "labels.json harus berupa list nama kelas."
+        )
+
+    if labels != EXPECTED_CLASSES:
+        raise RuntimeError(
+            "Urutan label tidak sesuai train_model.py. "
+            f"Label ditemukan: {labels}. "
+            f"Label yang diharapkan: {EXPECTED_CLASSES}"
+        )
+
+    loaded_model = tf.keras.models.load_model(
+        str(MODEL_PATH),
+        compile=False
+    )
+
+    input_shape = loaded_model.input_shape
+    output_shape = loaded_model.output_shape
+
+    if isinstance(input_shape, list):
+        raise RuntimeError(
+            "Model multi-input tidak didukung."
+        )
+
+    if isinstance(output_shape, list):
+        raise RuntimeError(
+            "Model multi-output tidak didukung."
+        )
+
+    if (
+        input_shape[1:] != (224, 224, 3)
+    ):
+        raise RuntimeError(
+            "Ukuran input model tidak sesuai. "
+            f"Ditemukan: {input_shape}, "
+            "diharapkan: (None, 224, 224, 3)."
+        )
+
+    if output_shape[-1] != len(labels):
+        raise RuntimeError(
+            "Output model bukan lima kelas. "
+            f"Output ditemukan: {output_shape}."
+        )
+
+    cnn_model = loaded_model
+    class_names = labels
+
+    print("\n" + "=" * 50)
+    print("BURNSCAN MODEL BERHASIL DIMUAT")
+    print("Model:", MODEL_PATH)
+    print("Input:", input_shape)
+    print("Output:", output_shape)
+    print("Kelas:", class_names)
+    print("=" * 50 + "\n")
+
+    return cnn_model
+
+
+# ============================================
+# 4. VALIDASI GAMBAR
+# ============================================
+
+def read_uploaded_image(upload):
+    if upload is None or not upload.filename:
+        raise ValueError(
+            "Pilih gambar terlebih dahulu."
+        )
+
+    content = upload.read()
+
+    if not content:
+        raise ValueError("File gambar kosong.")
+
+    if len(content) > MAX_FILE_SIZE:
+        raise ValueError(
+            "Ukuran file melebihi 5 MB."
+        )
+
+    try:
+        buffer = BytesIO(content)
+
+        with Image.open(buffer) as image:
+            image.verify()
+
+        buffer.seek(0)
+
+        with Image.open(buffer) as image:
+            if image.format not in ALLOWED_FORMATS:
+                raise ValueError(
+                    "Format harus JPG, PNG, atau WEBP."
+                )
+
+            image.load()
+            image = ImageOps.exif_transpose(image)
+            return image.convert("RGB")
+
+    except (
+        UnidentifiedImageError,
+        OSError,
+        Image.DecompressionBombError
+    ):
+        raise ValueError(
+            "Gambar tidak valid atau tidak dapat dibaca."
+        )
+
+
+# ============================================
+# 5. PREPROCESSING SESUAI TRAIN_MODEL.PY
+# ============================================
+
+def preprocess_image(image):
+    """
+    TRAINING ASLI:
+    1. RGB
+    2. Resize 224x224
+    3. float32
+    4. Dibagi 255
+
+    Model sudah memiliki:
+    Rescaling(scale=2.0, offset=-1.0)
+
+    Jangan menambahkan preprocess_input()
+    atau konversi HSV ke input CNN.
+    """
+
+    resized = image.resize(
+        IMAGE_SIZE,
+        Image.Resampling.BILINEAR
+    )
+
+    image_array = np.asarray(
+        resized,
+        dtype=np.float32
+    )
+
+    # INI PENYESUAIAN TERPENTING
+    image_array = image_array / 255.0
+
+    image_batch = np.expand_dims(
+        image_array,
+        axis=0
+    )
+
+    return image_batch
+
+
+# ============================================
+# 6. ANALISIS HSV TERPISAH
+# ============================================
+
+def analyze_hsv(image):
+    rgb_array = np.asarray(
+        image,
+        dtype=np.uint8
+    )
+
+    hsv_array = cv2.cvtColor(
+        rgb_array,
+        cv2.COLOR_RGB2HSV
+    )
+
+    hue, saturation, value = cv2.split(
+        hsv_array
+    )
+
+    return {
+        "hue": round(
+            float(np.mean(hue)), 2
+        ),
+        "saturation": round(
+            float(np.mean(saturation)), 2
+        ),
+        "value": round(
+            float(np.mean(value)), 2
+        )
+    }
+
+
+# ============================================
+# 7. LABEL HASIL
+# ============================================
+
+LABELS = {
+    "Level_1": "Luka Bakar Ringan",
+    "Level_2": "Luka Bakar Sedang",
+    "Level_3": "Luka Bakar Berat",
     "Normal": "Kulit Normal",
     "objek_tidak_dikenali": "Objek Tidak Dikenali"
 }
 
-# ==========================================
-# AMBANG KEYAKINAN MODEL
-# ==========================================
 
-MIN_CONFIDENCE = 0.60
-MIN_MARGIN = 0.15
+# ============================================
+# 8. EDUKASI
+# ============================================
 
-# Ambang peringatan tambahan Level 3
-LEVEL3_ALERT = 0.25
+EDUKASI = {
+    "Level_1": (
+        "Jika luka baru terjadi akibat panas, "
+        "dinginkan dengan air mengalir sejuk "
+        "selama 20 menit. Jangan gunakan es, "
+        "pasta gigi, atau minyak. Cari bantuan "
+        "medis jika luka memburuk."
+    ),
 
-# ==========================================
-# AMBANG KUALITAS FOTO
-# ==========================================
+    "Level_2": (
+        "Dinginkan luka akibat panas dengan "
+        "air mengalir sejuk selama 20 menit. "
+        "Jangan pecahkan lepuhan. Tutup dengan "
+        "penutup bersih yang tidak melekat. "
+        "Dapatkan penilaian tenaga medis."
+    ),
 
-MIN_SIDE = 150
-MIN_BRIGHTNESS = 40
-MAX_BRIGHTNESS = 235
-MIN_SHARPNESS = 60.0
+    "Level_3": (
+        "Segera cari pertolongan medis darurat. "
+        "Jangan menarik pakaian yang menempel "
+        "pada luka. Lindungi luka secara longgar "
+        "dengan penutup bersih dan kering. "
+        "Hindari pendinginan luas yang dapat "
+        "menyebabkan hipotermia."
+    ),
 
+    "Normal": (
+        "Model memprediksi Kulit Normal. "
+        "Hasil ini bukan jaminan tidak adanya "
+        "gangguan kulit. Periksakan diri jika "
+        "terdapat keluhan atau luka."
+    ),
 
-# ==========================================
-# MEMUAT MODEL CNN
-# ==========================================
-
-model = None
-class_names = []
-
-
-def load_cnn_model():
-
-    global model, class_names, IMAGE_SIZE
-
-    model = None
-    class_names = []
-
-    print("\n" + "=" * 50)
-    print("MEMUAT MODEL CNN BURNSCAN 5 KELAS")
-    print("=" * 50)
-
-    if not MODEL_PATH.is_file():
-        print("ERROR: Model CNN tidak ditemukan.")
-        print("Lokasi:", MODEL_PATH)
-        return
-
-    if not LABELS_PATH.is_file():
-        print("ERROR: labels.json tidak ditemukan.")
-        print("Lokasi:", LABELS_PATH)
-        return
-
-    try:
-
-        with open(
-            LABELS_PATH,
-            "r",
-            encoding="utf-8"
-        ) as file:
-            labels = json.load(file)
-
-        # Periksa nama dan urutan lima kelas
-        if labels != EXPECTED_CLASSES:
-            raise ValueError(
-                "Daftar label tidak sesuai.\n"
-                f"Label dari JSON: {labels}\n"
-                f"Label aplikasi: {EXPECTED_CLASSES}"
-            )
-
-        # Muat model terbaru
-        loaded_model = tf.keras.models.load_model(
-            MODEL_PATH,
-            compile=False
-        )
-
-        # Periksa jumlah output CNN
-        jumlah_output = loaded_model.output_shape[-1]
-
-        if jumlah_output != len(labels):
-            raise ValueError(
-                f"Output CNN berjumlah {jumlah_output}, "
-                f"sedangkan label berjumlah {len(labels)}."
-            )
-
-        # Ukuran input dari model
-        input_shape = loaded_model.input_shape
-
-        height = input_shape[1]
-        width = input_shape[2]
-
-        if height is not None and width is not None:
-            IMAGE_SIZE = (
-                int(height),
-                int(width)
-            )
-
-        model = loaded_model
-        class_names = labels
-
-        print("\nMODEL CNN BERHASIL DIMUAT")
-        print("Lokasi model :", MODEL_PATH)
-        print("Ukuran input :", IMAGE_SIZE)
-        print("Jumlah kelas :", len(class_names))
-
-        print("\nDAFTAR KATEGORI:")
-
-        for index, name in enumerate(class_names):
-            print(f"  {index}. {name}")
-
-        print("=" * 50 + "\n")
-
-    except Exception as error:
-
-        print("\nGAGAL MEMUAT MODEL CNN")
-        print("Penyebab:", error)
-
-        model = None
-        class_names = []
-
-
-# ==========================================
-# VALIDASI FORMAT FILE
-# ==========================================
-
-def allowed_file(filename):
-
-    return (
-        "." in filename
-        and filename.rsplit(".", 1)[1].lower()
-        in ALLOWED_EXTENSIONS
+    "objek_tidak_dikenali": (
+        "Gambar diprediksi sebagai objek yang "
+        "tidak dikenali. Gunakan gambar kulit "
+        "yang jelas dan coba kembali."
     )
+}
 
 
-# ==========================================
-# MEMBUAT PREVIEW GAMBAR
-# ==========================================
+# ============================================
+# 9. PREDIKSI CNN
+# ============================================
 
-def buat_preview(image):
+def predict_image(image):
+    model = load_burnscan_model()
 
-    preview = image.copy()
+    processed = preprocess_image(image)
 
-    preview.thumbnail((600, 600))
-
-    buffer = BytesIO()
-
-    preview.save(
-        buffer,
-        format="JPEG",
-        quality=85
-    )
-
-    encoded = base64.b64encode(
-        buffer.getvalue()
-    ).decode("utf-8")
-
-    return f"data:image/jpeg;base64,{encoded}"
-
-
-# ==========================================
-# MEMERIKSA KUALITAS FOTO
-# ==========================================
-
-def cek_kualitas_foto(image):
-
-    peringatan = []
-
-    # 1. Resolusi
-    if min(image.size) < MIN_SIDE:
-        peringatan.append(
-            "Resolusi foto terlalu kecil. "
-            "Gunakan gambar yang lebih jelas."
-        )
-
-    # 2. Kecerahan
-    gray = np.asarray(
-        image.convert("L"),
-        dtype=np.float32
-    )
-
-    kecerahan = float(gray.mean())
-
-    if kecerahan < MIN_BRIGHTNESS:
-        peringatan.append(
-            "Foto terlalu gelap. "
-            "Gunakan pencahayaan lebih terang."
-        )
-
-    elif kecerahan > MAX_BRIGHTNESS:
-        peringatan.append(
-            "Foto terlalu terang atau silau. "
-            "Hindari cahaya langsung."
-        )
-
-    # 3. Ketajaman
-    # Menggunakan variansi Laplacian tanpa OpenCV
-    if gray.shape[0] > 2 and gray.shape[1] > 2:
-
-        lap = (
-            -4 * gray[1:-1, 1:-1]
-            + gray[:-2, 1:-1]
-            + gray[2:, 1:-1]
-            + gray[1:-1, :-2]
-            + gray[1:-1, 2:]
-        )
-
-        ketajaman = float(lap.var())
-
-        if ketajaman < MIN_SHARPNESS:
-            peringatan.append(
-                "Foto tampak buram. "
-                "Pastikan kamera dalam keadaan fokus."
-            )
-
-    return peringatan
-
-
-# ==========================================
-# PREPROCESSING UNTUK CNN
-# ==========================================
-
-def preprocess_for_cnn(image):
-
-    # Harus sama dengan preprocessing training:
-    # RGB 0-255 menjadi RGB 0-1.
-    #
-    # Model MobileNetV2 memiliki layer internal
-    # Rescaling untuk mengubah 0-1 ke -1..1.
-
-    rgb = np.asarray(
-        image.convert("RGB"),
-        dtype=np.float32
-    ) / 255.0
-
-    rgb_tensor = tf.convert_to_tensor(rgb)
-
-    resized = tf.image.resize(
-        rgb_tensor,
-        IMAGE_SIZE,
-        method="bilinear"
-    )
-
-    input_tensor = tf.expand_dims(
-        resized,
-        axis=0
-    )
-
-    return input_tensor
-
-
-# ==========================================
-# PREDIKSI CNN LIMA KELAS
-# ==========================================
-
-def prediksi_cnn(image):
-
-    if model is None:
-        return None
-
-    # Persiapkan gambar
-    input_tensor = preprocess_for_cnn(image)
-
-    # Prediksi dengan model CNN
-    probabilities = model.predict(
-        input_tensor,
+    predictions = model.predict(
+        processed,
         verbose=0
-    )[0]
+    )
 
     probabilities = np.asarray(
-        probabilities,
-        dtype=np.float64
+        predictions[0],
+        dtype=np.float32
     )
 
-    # Validasi hasil model
-    if len(probabilities) != len(class_names):
-        raise ValueError(
-            "Jumlah hasil prediksi tidak cocok "
-            "dengan jumlah kelas."
+    if len(probabilities) != 5:
+        raise RuntimeError(
+            "Model tidak menghasilkan lima probabilitas."
         )
 
     if not np.all(np.isfinite(probabilities)):
-        raise ValueError(
-            "Model menghasilkan probabilitas tidak valid."
+        raise RuntimeError(
+            "Output prediksi model tidak valid."
         )
 
-    # ======================================
-    # TAMPILKAN HASIL DI TERMINAL
-    # ======================================
-
-    print("\n" + "=" * 50)
-    print("HASIL PREDIKSI CNN BURNSCAN")
-    print("=" * 50)
-
-    for nama, nilai in zip(
-        class_names,
-        probabilities
-    ):
-
-        print(
-            f"{nama:24s}: "
-            f"{float(nilai) * 100:.2f}%"
-        )
-
-    # ======================================
-    # AMBIL KATEGORI PALING TINGGI
-    # ======================================
-
-    urutan = np.argsort(probabilities)[::-1]
-
-    top1 = int(urutan[0])
-    top2 = int(urutan[1])
-
-    nilai1 = float(probabilities[top1])
-    nilai2 = float(probabilities[top2])
-
-    label = class_names[top1]
-
-    confidence = nilai1 * 100
-
-    margin = nilai1 - nilai2
-
-    # Status keyakinan
-    yakin = (
-        nilai1 >= MIN_CONFIDENCE
-        and margin >= MIN_MARGIN
+    # Model asli menggunakan Dense softmax,
+    # jadi hasilnya sudah berupa probabilitas.
+    predicted_index = int(
+        np.argmax(probabilities)
     )
 
-    peringatan = []
+    predicted_class = class_names[
+        predicted_index
+    ]
 
-    # ======================================
-    # PREDIKSI DENGAN KEYAKINAN RENDAH
-    # ======================================
-
-    # Jangan otomatis mengubah confidence rendah
-    # menjadi objek_tidak_dikenali.
-    #
-    # Kelas objek hanya muncul jika CNN memang
-    # memberikan probabilitas paling tinggi
-    # pada kelas objek_tidak_dikenali.
-
-    if not yakin:
-
-        peringatan.append(
-            "Tingkat keyakinan model belum cukup tinggi. "
-            "Hasil prediksi perlu ditafsirkan dengan hati-hati. "
-            "Coba gunakan foto yang lebih jelas."
-        )
-
-    # ======================================
-    # PENANGANAN OBJEK TIDAK DIKENALI
-    # ======================================
-
-    is_objek = (
-        label == "objek_tidak_dikenali"
+    confidence = round(
+        float(probabilities[predicted_index]) * 100,
+        2
     )
 
-    if is_objek:
+    all_predictions = []
 
-        peringatan.append(
-            "Gambar diprediksi sebagai objek bukan kulit. "
-            "Jika ingin melakukan deteksi luka bakar, "
-            "unggah foto area kulit yang terlihat jelas."
-        )
-
-    # ======================================
-    # PERINGATAN LEVEL 3
-    # ======================================
-
-    idx_level3 = class_names.index("Level_3")
-
-    prob_level3 = float(
-        probabilities[idx_level3]
-    )
-
-    if (
-        not is_objek
-        and label != "Level_3"
-        and prob_level3 >= LEVEL3_ALERT
-    ):
-
-        peringatan.append(
-            "Model juga memberikan kemungkinan Level 3. "
-            "Jika terdapat tanda luka bakar serius, "
-            "segera cari pertolongan medis."
-        )
-
-    if label == "Level_3":
-
-        peringatan.append(
-            "Jika diduga terdapat luka bakar berat, "
-            "segera cari pertolongan medis. "
-            "Prediksi gambar bukan diagnosis medis."
-        )
-
-    # ======================================
-    # DAFTAR PROBABILITAS SEMUA KELAS
-    # ======================================
-
-    semua = []
-
-    for nama, nilai in zip(
-        class_names,
-        probabilities
-    ):
-
-        semua.append({
-            "label": nama,
-
-            "display": DISPLAY_NAMES.get(
-                nama,
-                nama
-            ),
-
-            "persen": round(
-                float(nilai) * 100,
+    for i, name in enumerate(class_names):
+        all_predictions.append({
+            "kelas": name,
+            "label": LABELS[name],
+            "confidence": round(
+                float(probabilities[i]) * 100,
                 2
             )
         })
 
-    display = DISPLAY_NAMES.get(
-        label,
-        label
+    all_predictions.sort(
+        key=lambda item: item["confidence"],
+        reverse=True
     )
 
-    print("\nPREDIKSI TERTINGGI :", display)
-    print("CONFIDENCE         :", f"{confidence:.2f}%")
-    print("MARGIN             :", f"{margin * 100:.2f}%")
-
-    print(
-        "STATUS KEYAKINAN   :",
-        "Cukup yakin" if yakin else "Belum yakin"
-    )
-
-    print("=" * 50 + "\n")
-
-    # Hasil untuk deteksi.html
     return {
-        "label": label,
-        "display": display,
-        "confidence": round(confidence, 2),
-        "yakin": yakin,
-        "semua": semua,
-        "peringatan": peringatan,
-        "is_objek": is_objek,
-        "margin": round(margin * 100, 2)
+        "kelas": predicted_class,
+        "label": LABELS[predicted_class],
+        "confidence": confidence,
+        "semua_prediksi": all_predictions
     }
 
 
-# ==========================================
-# ROUTING HALAMAN WEBSITE
-# ==========================================
+# ============================================
+# 10. ROUTE HALAMAN
+# ============================================
 
 @app.route("/")
 def home():
-
     return render_template("index.html")
 
 
 @app.route("/tentang")
 def tentang():
-
     return render_template("tentang.html")
 
 
 @app.route("/edukasi")
 def edukasi():
-
     return render_template("edukasi.html")
 
 
-# ==========================================
-# HALAMAN DETEKSI
-# ==========================================
-
-@app.route("/deteksi", methods=["GET", "POST"])
+@app.route("/deteksi", methods=["GET"])
 def deteksi():
+    return render_template("deteksi.html")
 
-    preview = None
-    error = None
-    result = None
-    kualitas = []
 
-    if request.method == "POST":
+# ============================================
+# 11. API DETEKSI
+# ============================================
 
-        foto = request.files.get("foto")
+@app.route("/api/deteksi", methods=["POST"])
+def api_deteksi():
+    try:
+        upload = request.files.get("file")
 
-        if foto is None or not foto.filename:
+        image = read_uploaded_image(upload)
 
-            error = "Silakan pilih foto terlebih dahulu."
+        # CNN menerima RGB yang dinormalisasi.
+        cnn_result = predict_image(image)
 
-        elif not allowed_file(foto.filename):
+        # HSV hanya untuk informasi warna.
+        hsv_result = analyze_hsv(image)
 
-            error = (
-                "Format gambar harus "
-                "JPG, JPEG, PNG, atau WEBP."
+        record_id = save_history(
+            upload.filename,
+            cnn_result,
+            hsv_result
+        )
+
+        return jsonify({
+            "success": True,
+            "record_id": record_id,
+            "kelas": cnn_result["kelas"],
+            "label": cnn_result["label"],
+            "confidence": cnn_result["confidence"],
+            "semua_prediksi": cnn_result["semua_prediksi"],
+            "hsv": hsv_result,
+            "edukasi": EDUKASI[
+                cnn_result["kelas"]
+            ]
+        }), 200
+
+    except ValueError as error:
+        return jsonify({
+            "success": False,
+            "error": str(error)
+        }), 400
+
+    except Exception:
+        app.logger.exception(
+            "Terjadi kesalahan saat deteksi."
+        )
+
+        return jsonify({
+            "success": False,
+            "error": (
+                "Gagal memproses deteksi. "
+                "Periksa pesan error pada terminal Flask."
             )
+        }), 500
 
-        elif model is None:
 
-            error = (
-                "Model CNN belum berhasil dimuat. "
-                "Periksa folder model dan terminal."
-            )
+# ============================================
+# 12. API STATUS MODEL
+# ============================================
 
-        else:
+@app.route("/api/status")
+def api_status():
+    try:
+        model = load_burnscan_model()
 
-            try:
+        return jsonify({
+            "success": True,
+            "message": "Model BurnScan siap.",
+            "model": MODEL_PATH.name,
+            "kelas": class_names,
+            "input_shape": list(model.input_shape)
+        })
 
-                # Validasi gambar
-                image = Image.open(foto.stream)
+    except Exception as error:
+        return jsonify({
+            "success": False,
+            "error": str(error)
+        }), 500
 
-                image.verify()
 
-                # Baca ulang setelah verifikasi
-                foto.stream.seek(0)
+# ============================================
+# 13. RIWAYAT DETEKSI
+# ============================================
 
-                image = Image.open(foto.stream)
+@app.route("/api/riwayat")
+def api_riwayat():
+    with sqlite3.connect(DATABASE_PATH) as conn:
+        conn.row_factory = sqlite3.Row
 
-                if (
-                    image.width * image.height
-                    > 20_000_000
-                ):
+        rows = conn.execute("""
+            SELECT * FROM riwayat
+            ORDER BY id DESC
+            LIMIT 100
+        """).fetchall()
 
-                    raise ValueError(
-                        "Resolusi gambar terlalu besar."
-                    )
+    return jsonify({
+        "success": True,
+        "riwayat": [
+            dict(row) for row in rows
+        ]
+    })
 
-                image.load()
 
-                # Perbaiki orientasi foto HP
-                image = ImageOps.exif_transpose(image)
+# ============================================
+# 14. UNDUH HASIL DETEKSI
+# ============================================
 
-                # Konversi ke RGB
-                image = image.convert("RGB")
+@app.route("/api/hasil/<int:record_id>/unduh")
+def unduh_hasil(record_id):
+    with sqlite3.connect(DATABASE_PATH) as conn:
+        conn.row_factory = sqlite3.Row
 
-                # Membuat preview
-                preview = buat_preview(image)
+        row = conn.execute(
+            "SELECT * FROM riwayat WHERE id = ?",
+            (record_id,)
+        ).fetchone()
 
-                # Pemeriksaan kualitas
-                kualitas = cek_kualitas_foto(image)
+    if row is None:
+        return jsonify({
+            "success": False,
+            "error": "Data hasil tidak ditemukan."
+        }), 404
 
-                # Prediksi CNN lima kelas
-                result = prediksi_cnn(image)
+    data = dict(row)
+    data["edukasi"] = EDUKASI.get(
+        data["kelas"], ""
+    )
 
-            except (
-                UnidentifiedImageError,
-                OSError,
-                ValueError,
-                tf.errors.OpError
-            ) as exc:
+    data["catatan"] = (
+        "Hasil klasifikasi AI untuk penelitian, "
+        "bukan diagnosis medis."
+    )
 
-                print("Kesalahan deteksi:", exc)
+    json_bytes = json.dumps(
+        data,
+        ensure_ascii=False,
+        indent=2
+    ).encode("utf-8")
 
-                error = (
-                    "Gambar tidak valid atau "
-                    "gagal diproses. "
-                    "Silakan coba gambar lain."
-                )
-
-    return render_template(
-        "deteksi.html",
-        preview=preview,
-        error=error,
-        result=result,
-        kualitas=kualitas,
-        model_ready=model is not None
+    return send_file(
+        BytesIO(json_bytes),
+        mimetype="application/json",
+        as_attachment=True,
+        download_name=f"burnscan-hasil-{record_id}.json"
     )
 
 
-# ==========================================
-# ERROR HANDLER
-# ==========================================
+# ============================================
+# 15. ERROR FILE TERLALU BESAR
+# ============================================
 
-@app.errorhandler(413)
-def file_too_large(error):
-
-    return render_template(
-        "deteksi.html",
-        preview=None,
-        error="Ukuran foto maksimal 5 MB.",
-        result=None,
-        kualitas=[],
-        model_ready=model is not None
-    ), 413
+@app.errorhandler(RequestEntityTooLarge)
+def handle_large_file(error):
+    return jsonify({
+        "success": False,
+        "error": "Ukuran file maksimal 5 MB."
+    }), 413
 
 
-# ==========================================
-# MENJALANKAN WEBSITE
-# ==========================================
-
-load_cnn_model()
+# ============================================
+# 16. JALANKAN SERVER
+# ============================================
 
 if __name__ == "__main__":
-
     app.run(
-        debug=os.environ.get("FLASK_DEBUG") == "1",
-        use_reloader=False
+        host="127.0.0.1",
+        port=5000,
+        debug=True
     )

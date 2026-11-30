@@ -1,391 +1,1076 @@
+
 {% extends "base.html" %}
 
 {% block title %}
-Beranda | BurnScan
+BurnScan | Intelligent Skin Analysis
 {% endblock %}
+
+{% block extra_css %}
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap');
+
+/* =========================================
+   BURNSCAN - PARALLAX LANDING PAGE
+   COMPLETE VERSION
+========================================= */
+
+.bs-parallax {
+    --bs-dark: #10281f;
+    --bs-forest: #183d2e;
+    --bs-green: #b9f28b;
+    --bs-mint: #e8f5dd;
+    --bs-cream: #f6f8f1;
+    --bs-text: #3e5345;
+
+    font-family: 'DM Sans', sans-serif;
+    color: var(--bs-dark);
+    overflow: clip;
+}
+
+.bs-parallax *,
+.bs-parallax *::before,
+.bs-parallax *::after {
+    box-sizing: border-box;
+}
+
+.bs-parallax h1,
+.bs-parallax h2,
+.bs-parallax h3 {
+    font-family: 'Outfit', sans-serif;
+    letter-spacing: -0.055em;
+}
+
+.bs-wrap {
+    width: min(1180px, calc(100% - 40px));
+    margin: auto;
+}
+
+.bs-eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.bs-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    padding: 15px 26px;
+    border-radius: 999px;
+
+    background: var(--bs-green);
+    color: var(--bs-dark);
+
+    font-size: 14px;
+    font-weight: 800;
+    text-decoration: none;
+
+    transition:
+        transform 0.3s ease,
+        background 0.3s ease;
+}
+
+.bs-pill:hover {
+    transform: translateY(-3px);
+    background: #d4ffae;
+    color: var(--bs-dark);
+}
+
+/* =========================================
+   HERO SECTION
+========================================= */
+
+.bs-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    min-height: 880px;
+    padding: 95px 0 95px;
+
+    background: var(--bs-dark);
+    color: white;
+}
+
+.bs-hero::before {
+    content: "";
+
+    position: absolute;
+    top: 12%;
+    left: 50%;
+
+    width: 700px;
+    height: 700px;
+    transform: translateX(-50%);
+
+    border-radius: 50%;
+
+    background: radial-gradient(
+        circle,
+        rgba(118, 170, 120, 0.2),
+        transparent 65%
+    );
+
+    filter: blur(30px);
+    pointer-events: none;
+}
+
+.bs-hero-inner {
+    position: relative;
+    z-index: 2;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    text-align: center;
+}
+
+.bs-hero .bs-eyebrow {
+    color: var(--bs-green);
+}
+
+.bs-hero h1 {
+    max-width: 1050px;
+    margin: 25px auto 0;
+
+    color: white;
+    font-size: clamp(58px, 8.5vw, 125px);
+    font-weight: 900;
+    line-height: 0.94;
+}
+
+.bs-hero h1 span {
+    color: var(--bs-green);
+}
+
+.bs-hero-description {
+    max-width: 600px;
+    margin: 28px auto 0;
+
+    color: #d7e6d5;
+
+    font-size: 17px;
+    line-height: 1.75;
+}
+
+.bs-hero-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+
+    gap: 22px;
+    margin-top: 30px;
+}
+
+.bs-hero-actions > a:last-child {
+    color: white;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+}
+
+.bs-scroll-cue {
+    margin-top: 30px;
+    color: #b8ccb7;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+
+    animation: bsCueFloat 2.5s ease-in-out infinite;
+}
+
+/* =========================================
+   MEDICAL ORB STAGE
+========================================= */
+
+.bs-orb-stage {
+    position: relative;
+
+    display: grid;
+    place-items: center;
+
+    width: min(570px, 95%);
+    height: 440px;
+
+    margin-top: 35px;
+}
+
+/* Wrapper untuk parallax agar animasi
+   CSS dan JavaScript tidak bertabrakan */
+
+.bs-parallax-layer {
+    position: absolute;
+
+    display: grid;
+    place-items: center;
+
+    pointer-events: none;
+    will-change: transform;
+}
+
+/* =========================================
+   ORBIT RINGS
+========================================= */
+
+.bs-orb-ring {
+    width: 390px;
+    height: 390px;
+
+    border: 1px solid rgba(185, 242, 139, 0.3);
+    border-radius: 50%;
+}
+
+.bs-orb-ring.outer {
+    width: 500px;
+    height: 500px;
+
+    border: 1px dashed rgba(185, 242, 139, 0.22);
+}
+
+/* Ring luar berputar */
+
+.bs-ring-rotate {
+    animation:
+        bsOrbitRotate 35s linear infinite;
+}
+
+/* Ring tengah berdenyut lembut */
+
+.bs-ring-breathe {
+    animation:
+        bsRingBreathe 5s ease-in-out infinite;
+}
+
+/* =========================================
+   MAIN MEDICAL ORB
+========================================= */
+
+.bs-orb-float {
+    position: relative;
+    z-index: 2;
+
+    display: grid;
+    place-items: center;
+
+    animation:
+        bsFloat 5s ease-in-out infinite;
+}
+
+.bs-orb-medical {
+    position: relative;
+
+    display: grid;
+    place-items: center;
+
+    width: 300px;
+    height: 300px;
+
+    border-radius: 50%;
+
+    background: radial-gradient(
+        circle at 30% 22%,
+        #efffd4 0%,
+        #b0d4a3 30%,
+        #719b82 65%,
+        #285440 100%
+    );
+
+    box-shadow:
+        0 25px 90px rgba(0, 0, 0, 0.28),
+        inset -15px -20px 45px rgba(0, 0, 0, 0.1);
+}
+
+/* Lubang lingkaran */
+
+.bs-orb-medical::before {
+    content: "";
+
+    position: absolute;
+
+    width: 195px;
+    height: 195px;
+
+    border-radius: 50%;
+
+    background: radial-gradient(
+        circle at 60% 45%,
+        #234d37,
+        #0d241b 75%
+    );
+
+    box-shadow:
+        inset 12px 10px 25px rgba(0, 0, 0, 0.3);
+}
+
+/* =========================================
+   MEDICAL SCAN ICON
+========================================= */
+
+.bs-medical-icon {
+    position: relative;
+    z-index: 3;
+
+    width: 110px;
+    height: 110px;
+
+    color: var(--bs-green);
+
+    filter: drop-shadow(
+        0 0 12px rgba(185, 242, 139, 0.5)
+    );
+
+    animation:
+        bsIconGlow 3s ease-in-out infinite;
+}
+
+/* =========================================
+   MEDICAL PULSE EFFECT
+========================================= */
+
+.bs-medical-pulse {
+    position: absolute;
+    z-index: 1;
+
+    width: 150px;
+    height: 150px;
+
+    border: 2px solid rgba(185, 242, 139, 0.5);
+    border-radius: 50%;
+
+    animation:
+        bsPulse 3s ease-out infinite;
+}
+
+.bs-medical-pulse.second {
+    animation-delay: 1.5s;
+}
+
+/* =========================================
+   ANIMATION KEYFRAMES
+========================================= */
+
+/* 1. Lingkaran melayang */
+
+@keyframes bsFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-15px);
+    }
+}
+
+/* 2. Ring berputar */
+
+@keyframes bsOrbitRotate {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* 3. Denyutan cahaya */
+
+@keyframes bsPulse {
+    0% {
+        transform: scale(0.75);
+        opacity: 0.75;
+    }
+
+    70%, 100% {
+        transform: scale(1.45);
+        opacity: 0;
+    }
+}
+
+/* 4. Glow pada medical icon */
+
+@keyframes bsIconGlow {
+    0%, 100% {
+        opacity: 0.85;
+
+        filter: drop-shadow(
+            0 0 6px rgba(185, 242, 139, 0.3)
+        );
+    }
+
+    50% {
+        opacity: 1;
+
+        filter: drop-shadow(
+            0 0 20px rgba(185, 242, 139, 0.85)
+        );
+    }
+}
+
+/* 5. Ring bernapas */
+
+@keyframes bsRingBreathe {
+    0%, 100% {
+        opacity: 0.35;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.7;
+        transform: scale(1.04);
+    }
+}
+
+/* 6. Scroll indicator */
+
+@keyframes bsCueFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(7px);
+    }
+}
+
+/* =========================================
+   SECTION COMMON
+========================================= */
+
+.bs-section {
+    position: relative;
+    padding: 130px 0;
+}
+
+.bs-section-head {
+    max-width: 780px;
+    margin-bottom: 70px;
+}
+
+.bs-section-head h2 {
+    margin: 20px 0;
+
+    color: var(--bs-dark);
+
+    font-size: clamp(40px, 6vw, 82px);
+    font-weight: 900;
+    line-height: 1;
+}
+
+.bs-section-head p {
+    max-width: 570px;
+
+    color: var(--bs-text);
+    font-size: 17px;
+}
+
+/* =========================================
+   HOW IT WORKS
+========================================= */
+
+.bs-steps-section {
+    background: var(--bs-cream);
+}
+
+.bs-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+.bs-step {
+    min-height: 300px;
+    padding: 32px;
+
+    border: 1px solid #d8e4d3;
+    border-radius: 24px;
+
+    background: white;
+
+    transition:
+        border-color 0.3s,
+        box-shadow 0.3s;
+}
+
+.bs-step:hover {
+    border-color: #9abf94;
+    box-shadow: 0 18px 35px rgba(16, 40, 31, 0.07);
+}
+
+.bs-step-number {
+    color: #3e7f50;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.bs-step-icon {
+    display: grid;
+    place-items: center;
+
+    width: 68px;
+    height: 68px;
+
+    margin: 48px 0 22px;
+
+    border-radius: 20px;
+
+    background: var(--bs-mint);
+    color: var(--bs-dark);
+
+    font-size: 34px;
+}
+
+.bs-step h3 {
+    margin: 0 0 12px;
+
+    color: var(--bs-dark);
+    font-size: 25px;
+}
+
+.bs-step p {
+    margin: 0;
+
+    color: var(--bs-text);
+    font-size: 15px;
+}
+
+/* =========================================
+   TECHNOLOGY SECTION
+========================================= */
+
+.bs-tech-section {
+    overflow: hidden;
+
+    background: var(--bs-forest);
+    color: white;
+}
+
+.bs-tech-section .bs-section-head h2 {
+    color: white;
+}
+
+.bs-tech-section .bs-section-head p {
+    color: #ccdecb;
+}
+
+.bs-tech-section .bs-eyebrow {
+    color: var(--bs-green);
+}
+
+.bs-tech-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    gap: 65px;
+    align-items: center;
+}
+
+/* Medical visual in technology section */
+
+.bs-tech-visual {
+    position: relative;
+
+    display: grid;
+    place-items: center;
+
+    min-height: 450px;
+
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 30px;
+
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.bs-tech-disc {
+    display: grid;
+    place-items: center;
+
+    width: 245px;
+    height: 245px;
+
+    border: 35px solid #89b58c;
+    border-radius: 50%;
+
+    background: var(--bs-dark);
+
+    box-shadow:
+        0 0 0 24px rgba(185, 242, 139, 0.12);
+}
+
+.bs-tech-disc svg {
+    width: 88px;
+    height: 88px;
+    color: var(--bs-green);
+}
+
+.bs-tech-floating {
+    position: absolute;
+
+    padding: 15px 20px;
+
+    border-radius: 15px;
+
+    background: #f6f8f1;
+    color: var(--bs-dark);
+
+    font-size: 13px;
+    font-weight: 800;
+
+    box-shadow:
+        0 15px 40px rgba(0, 0, 0, 0.1);
+}
+
+.bs-tech-floating.first {
+    left: 5%;
+    top: 17%;
+}
+
+.bs-tech-floating.second {
+    right: 4%;
+    bottom: 18%;
+}
+
+.bs-tech-copy h3 {
+    margin: 0 0 20px;
+
+    color: white;
+
+    font-size: clamp(32px, 4vw, 54px);
+}
+
+.bs-tech-copy p {
+    color: #d4e5d2;
+    font-size: 17px;
+}
+
+.bs-tech-copy .bs-pill {
+    margin-top: 22px;
+}
+
+/* =========================================
+   FINAL CTA
+========================================= */
+
+.bs-final {
+    padding: 150px 0;
+
+    background: var(--bs-mint);
+
+    text-align: center;
+}
+
+.bs-final .bs-wrap {
+    max-width: 900px;
+}
+
+.bs-final h2 {
+    margin: 25px 0;
+
+    color: var(--bs-dark);
+
+    font-size: clamp(48px, 8vw, 110px);
+    font-weight: 900;
+    line-height: 0.95;
+}
+
+.bs-final h2 span {
+    color: #4a8460;
+}
+
+.bs-final p {
+    max-width: 530px;
+    margin: 0 auto 30px;
+
+    color: var(--bs-text);
+}
+
+.bs-final .bs-pill {
+    background: var(--bs-dark);
+    color: white;
+}
+
+.bs-final .bs-pill:hover {
+    background: #326047;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 900px) {
+    .bs-steps,
+    .bs-tech-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .bs-tech-visual {
+        min-height: 370px;
+    }
+
+    .bs-section {
+        padding: 90px 0;
+    }
+
+    .bs-hero {
+        min-height: auto;
+    }
+}
+
+@media (max-width: 600px) {
+    .bs-hero {
+        padding: 80px 0 70px;
+    }
+
+    .bs-hero h1 {
+        font-size: clamp(45px, 11vw, 68px);
+    }
+
+    .bs-hero-description {
+        font-size: 15px;
+    }
+
+    .bs-orb-stage {
+        height: 330px;
+    }
+
+    .bs-orb-ring {
+        width: 270px;
+        height: 270px;
+    }
+
+    .bs-orb-ring.outer {
+        width: 325px;
+        height: 325px;
+    }
+
+    .bs-orb-medical {
+        width: 220px;
+        height: 220px;
+    }
+
+    .bs-orb-medical::before {
+        width: 140px;
+        height: 140px;
+    }
+
+    .bs-medical-icon {
+        width: 80px;
+        height: 80px;
+    }
+
+    .bs-medical-pulse {
+        width: 110px;
+        height: 110px;
+    }
+
+    .bs-section-head {
+        margin-bottom: 35px;
+    }
+
+    .bs-step {
+        min-height: auto;
+    }
+
+    .bs-final {
+        padding: 90px 0;
+    }
+
+    .bs-tech-disc {
+        width: 190px;
+        height: 190px;
+        border-width: 27px;
+    }
+
+    .bs-tech-floating {
+        padding: 10px 12px;
+        font-size: 10px;
+    }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .bs-parallax *,
+    .bs-parallax *::before,
+    .bs-parallax *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .bs-parallax-layer {
+        will-change: auto;
+    }
+}
+</style>
+{% endblock %}
+
 
 {% block content %}
 
-<!-- HERO -->
-<section class="home-hero">
+<div class="bs-parallax">
 
-    <div class="container">
+    <!-- ===================================
+         SCENE 1 - IMMERSIVE HERO
+    ==================================== -->
 
-        <div class="home-hero-layout">
+    <section class="bs-hero">
 
-            <div class="home-hero-text">
+        <div class="bs-wrap bs-hero-inner">
 
-                <span class="section-eyebrow">
-                    PLATFORM PENELITIAN BERBASIS AI
-                </span>
-
-                <h1>
-                    Periksa foto.
-                    <span>Pahami hasilnya.</span>
-                </h1>
-
-                <p class="hero-description">
-                    BurnScan membantu menganalisis
-                    gambar menggunakan teknologi
-                    Convolutional Neural Network (CNN).
-                </p>
-
-                <p class="hero-support">
-                    Unggah foto atau gunakan kamera,
-                    lihat prediksi AI, dan dapatkan
-                    edukasi pertolongan pertama
-                    dalam satu halaman.
-                </p>
-
-                <div class="hero-buttons">
-
-                    <a
-                        href="{{ url_for('deteksi') }}"
-                        class="btn-primary"
-                    >
-                        Mulai Deteksi
-                        <span aria-hidden="true">→</span>
-                    </a>
-
-                    <a
-                        href="{{ url_for('tentang') }}"
-                        class="text-button"
-                    >
-                        Pelajari Aplikasi
-                    </a>
-
-                </div>
-
-                <p class="hero-disclaimer">
-                    Hasil AI hanya untuk penelitian
-                    dan edukasi, bukan diagnosis medis.
-                </p>
-
-            </div>
-
-
-            <!-- ILUSTRASI SISTEM -->
-            <div class="hero-illustration">
-
-                <div class="hero-demo-card">
-
-                    <div class="demo-card-top">
-
-                        <span class="demo-brand">
-                            + BurnScan
-                        </span>
-
-                        <span class="demo-status">
-                            CNN
-                        </span>
-
-                    </div>
-
-                    <div class="demo-center">
-
-                        <div class="demo-icon"
-                             aria-hidden="true">
-                            ◎
-                        </div>
-
-                        <h2>
-                            Analisis Foto
-                        </h2>
-
-                        <p>
-                            Satu foto.
-                            Satu proses.
-                            Informasi lebih jelas.
-                        </p>
-
-                    </div>
-
-                    <div class="demo-steps">
-
-                        <div>
-                            <strong>01</strong>
-                            <span>Pilih Foto</span>
-                        </div>
-
-                        <div>
-                            <strong>02</strong>
-                            <span>Analisis CNN</span>
-                        </div>
-
-                        <div>
-                            <strong>03</strong>
-                            <span>Edukasi</span>
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</section>
-
-
-<!-- CARA KERJA -->
-<section class="section">
-
-    <div class="container">
-
-        <div class="section-heading">
-
-            <span class="section-eyebrow">
-                MUDAH DIGUNAKAN
+            <span class="bs-eyebrow">
+                BURNSCAN / INTELLIGENT SKIN ANALYSIS
             </span>
 
-            <h2>
-                Hanya tiga langkah.
-            </h2>
+            <h1>
+                EVERY IMAGE<br>
+                HAS A <span>STORY.</span>
+            </h1>
 
-            <p>
-                Kamu tidak perlu memahami
-                teknologi AI untuk menggunakan
-                fitur utama BurnScan.
+            <p class="bs-hero-description">
+                BurnScan adalah prototipe klasifikasi
+                gambar kulit dan luka bakar
+                menggunakan teknologi CNN,
+                dilengkapi analisis HSV dan
+                edukasi pertolongan pertama.
             </p>
 
-        </div>
-
-
-        <div class="simple-steps">
-
-            <article class="simple-step">
-
-                <span class="simple-step-number">
-                    01
-                </span>
-
-                <div class="simple-step-icon"
-                     aria-hidden="true">
-                    ↑
-                </div>
-
-                <h3>Pilih Foto</h3>
-
-                <p>
-                    Unggah foto dari perangkat
-                    atau ambil gambar menggunakan
-                    kamera secara langsung.
-                </p>
-
-            </article>
-
-
-            <article class="simple-step">
-
-                <span class="simple-step-number">
-                    02
-                </span>
-
-                <div class="simple-step-icon"
-                     aria-hidden="true">
-                    ◎
-                </div>
-
-                <h3>Analisis AI</h3>
-
-                <p>
-                    Sistem memproses citra
-                    dan menghasilkan prediksi
-                    kategori menggunakan CNN.
-                </p>
-
-            </article>
-
-
-            <article class="simple-step">
-
-                <span class="simple-step-number">
-                    03
-                </span>
-
-                <div class="simple-step-icon"
-                     aria-hidden="true">
-                    +
-                </div>
-
-                <h3>Baca Hasil dan Edukasi</h3>
-
-                <p>
-                    Lihat hasil penelitian dan
-                    panduan pertolongan pertama
-                    tanpa harus membuka halaman lain.
-                </p>
-
-            </article>
-
-        </div>
-
-    </div>
-
-</section>
-
-
-<!-- FITUR UTAMA -->
-<section class="section section-muted">
-
-    <div class="container">
-
-        <div class="section-heading">
-
-            <span class="section-eyebrow">
-                FITUR BURNSCAN
-            </span>
-
-            <h2>
-                Semua yang dibutuhkan,
-                lebih tertata.
-            </h2>
-
-            <p>
-                Fitur utama dirancang untuk
-                memudahkan analisis gambar
-                sekaligus mendukung pembelajaran.
-            </p>
-
-        </div>
-
-
-        <div class="feature-grid">
-
-            <article class="feature-card">
-
-                <div class="feature-icon"
-                     aria-hidden="true">
-                    ▣
-                </div>
-
-                <h3>Deteksi Foto</h3>
-
-                <p>
-                    Analisis menggunakan foto
-                    dari perangkat atau kamera.
-                </p>
-
-                <a href="{{ url_for('deteksi') }}">
-                    Buka Deteksi
-                </a>
-
-            </article>
-
-
-            <article class="feature-card">
-
-                <div class="feature-icon"
-                     aria-hidden="true">
-                    AI
-                </div>
-
-                <h3>Klasifikasi CNN</h3>
-
-                <p>
-                    Pelajari cara model CNN
-                    mengenali kategori pada gambar.
-                </p>
-
-                <a href="{{ url_for('tentang') }}">
-                    Pelajari CNN
-                </a>
-
-            </article>
-
-
-            <article class="feature-card">
-
-                <div class="feature-icon"
-                     aria-hidden="true">
-                    +
-                </div>
-
-                <h3>Edukasi</h3>
-
-                <p>
-                    Pelajari pertolongan pertama
-                    dan tanda bahaya luka bakar.
-                </p>
-
-                <a href="{{ url_for('edukasi') }}">
-                    Baca Edukasi
-                </a>
-
-            </article>
-
-        </div>
-
-    </div>
-
-</section>
-
-
-<!-- PENJELASAN TEKNOLOGI -->
-<section class="section">
-
-    <div class="container">
-
-        <div class="technology-layout">
-
-            <div class="technology-heading">
-
-                <span class="section-eyebrow">
-                    TEKNOLOGI DI BALIK SISTEM
-                </span>
-
-                <h2>
-                    Convolutional Neural Network.
-                    <span>Satu alur analisis.</span>
-                </h2>
-
-                <p>
-                    Gambar disiapkan terlebih dahulu,
-                    kemudian CNN memprosesnya
-                    berdasarkan pola yang dipelajari
-                    selama pelatihan.
-                </p>
+            <div class="bs-hero-actions">
 
                 <a
-                    href="{{ url_for('tentang') }}"
-                    class="text-button"
+                    class="bs-pill"
+                    href="{{ url_for('deteksi') }}"
                 >
-                    Pelajari Cara Kerja
+                    Mulai Deteksi ↗
+                </a>
+
+                <a href="#how-it-works">
+                    Jelajahi Cara Kerja ↓
                 </a>
 
             </div>
 
 
-            <div class="technology-cards">
+            <!-- =================================
+                 ANIMATED MEDICAL SCAN
+            ================================== -->
 
-                <article class="technology-card">
+            <div class="bs-orb-stage">
 
-                    <span>01 / PENGOLAHAN CITRA</span>
+                <!-- Outer orbit -->
 
-                    <h3>Praproses Citra</h3>
+                <div
+                    class="bs-parallax-layer"
+                    data-parallax="0.06"
+                    aria-hidden="true"
+                >
+                    <div class="bs-orb-ring outer bs-ring-rotate"></div>
+                </div>
+
+
+                <!-- Inner orbit -->
+
+                <div
+                    class="bs-parallax-layer"
+                    data-parallax="-0.09"
+                    aria-hidden="true"
+                >
+                    <div class="bs-orb-ring bs-ring-breathe"></div>
+                </div>
+
+
+                <!-- Medical scan object -->
+
+                <div
+                    class="bs-parallax-layer"
+                    data-parallax="0.14"
+                    aria-hidden="true"
+                >
+
+                    <div class="bs-orb-float">
+
+                        <div class="bs-orb-medical">
+
+                            <!-- Medical scan icon -->
+
+                            <svg
+                                class="bs-medical-icon"
+                                viewBox="0 0 120 120"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                                aria-hidden="true"
+                            >
+
+                                <!-- Top left -->
+
+                                <path
+                                    d="M20 44V27C20 23 23 20 27 20H44"
+                                    stroke="currentColor"
+                                    stroke-width="6"
+                                    stroke-linecap="round"
+                                />
+
+                                <!-- Top right -->
+
+                                <path
+                                    d="M76 20H93C97 20 100 23 100 27V44"
+                                    stroke="currentColor"
+                                    stroke-width="6"
+                                    stroke-linecap="round"
+                                />
+
+                                <!-- Bottom right -->
+
+                                <path
+                                    d="M100 76V93C100 97 97 100 93 100H76"
+                                    stroke="currentColor"
+                                    stroke-width="6"
+                                    stroke-linecap="round"
+                                />
+
+                                <!-- Bottom left -->
+
+                                <path
+                                    d="M44 100H27C23 100 20 97 20 93V76"
+                                    stroke="currentColor"
+                                    stroke-width="6"
+                                    stroke-linecap="round"
+                                />
+
+                                <!-- Medical plus -->
+
+                                <path
+                                    d="M52 39H68V52H81V68H68V81H52V68H39V52H52V39Z"
+                                    fill="currentColor"
+                                />
+
+                            </svg>
+
+                            <!-- Pulse wave 1 -->
+
+                            <div class="bs-medical-pulse"></div>
+
+                            <!-- Pulse wave 2 -->
+
+                            <div class="bs-medical-pulse second"></div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <span class="bs-scroll-cue">
+                SCROLL TO EXPLORE ↓
+            </span>
+
+        </div>
+
+    </section>
+
+
+    <!-- ===================================
+         SCENE 2 - HOW IT WORKS
+    ==================================== -->
+
+    <section
+        class="bs-section bs-steps-section"
+        id="how-it-works"
+    >
+
+        <div class="bs-wrap">
+
+            <div class="bs-section-head">
+
+                <span class="bs-eyebrow">
+                    01 / HOW IT WORKS
+                </span>
+
+                <h2>
+                    THREE STEPS.<br>
+                    ONE CLEAR FLOW.
+                </h2>
+
+                <p>
+                    Dari pemilihan gambar hingga
+                    tampilan hasil, setiap langkah
+                    dibuat sederhana dan mudah
+                    dipahami.
+                </p>
+
+            </div>
+
+
+            <div class="bs-steps">
+
+                <!-- Step 1 -->
+
+                <article class="bs-step">
+
+                    <span class="bs-step-number">
+                        01 / INPUT
+                    </span>
+
+                    <div class="bs-step-icon">↥</div>
+
+                    <h3>Pilih Gambar</h3>
 
                     <p>
-                        Menyiapkan gambar agar
-                        sesuai dengan masukan
-                        yang dibutuhkan model.
+                        Unggah foto dari perangkat
+                        atau gunakan kamera untuk
+                        mengambil gambar.
                     </p>
 
                 </article>
 
 
-                <article class="technology-card dark">
+                <!-- Step 2 -->
 
-                    <span>02 / DEEP LEARNING</span>
+                <article class="bs-step">
 
-                    <h3>CNN</h3>
+                    <span class="bs-step-number">
+                        02 / PROCESS
+                    </span>
+
+                    <div class="bs-step-icon">◎</div>
+
+                    <h3>Analisis CNN</h3>
 
                     <p>
-                        Menghasilkan prediksi
-                        berdasarkan fitur visual
-                        dalam data pelatihan.
+                        Sistem memproses gambar
+                        menggunakan model klasifikasi
+                        berbasis CNN.
+                    </p>
+
+                </article>
+
+
+                <!-- Step 3 -->
+
+                <article class="bs-step">
+
+                    <span class="bs-step-number">
+                        03 / OUTPUT
+                    </span>
+
+                    <div class="bs-step-icon">✳</div>
+
+                    <h3>Pahami Hasil</h3>
+
+                    <p>
+                        Lihat prediksi kategori,
+                        informasi HSV, dan
+                        panduan edukasi.
                     </p>
 
                 </article>
@@ -394,83 +1079,317 @@ Beranda | BurnScan
 
         </div>
 
-    </div>
-
-</section>
+    </section>
 
 
-<!-- KESELAMATAN -->
-<section class="section section-muted">
+    <!-- ===================================
+         SCENE 3 - TECHNOLOGY
+    ==================================== -->
 
-    <div class="container">
+    <section class="bs-section bs-tech-section">
 
-        <div class="safety-strip">
+        <div class="bs-wrap">
 
-            <div class="safety-symbol"
-                 aria-hidden="true">
-                !
-            </div>
+            <div class="bs-section-head">
 
-            <div>
+                <span class="bs-eyebrow">
+                    02 / BEHIND THE TECHNOLOGY
+                </span>
 
                 <h2>
-                    Kesehatan tetap prioritas.
+                    THE SCIENCE<br>
+                    BEHIND THE IMAGE.
                 </h2>
 
                 <p>
-                    Prediksi AI tidak dapat
-                    memastikan kedalaman atau
-                    tingkat keparahan luka bakar
-                    hanya berdasarkan foto.
-                    Jangan menunda pertolongan
-                    pertama atau pemeriksaan medis.
+                    Teknologi klasifikasi gambar
+                    dan pengolahan informasi warna
+                    dalam satu prototipe.
                 </p>
 
             </div>
 
+
+            <div class="bs-tech-layout">
+
+                <!-- Technology visual -->
+
+                <div class="bs-tech-visual">
+
+                    <div class="bs-parallax-layer"
+                         data-parallax="0.10"
+                         aria-hidden="true">
+
+                        <div class="bs-tech-disc">
+
+                            <svg
+                                viewBox="0 0 120 120"
+                                fill="none"
+                                aria-hidden="true"
+                            >
+
+                                <path
+                                    d="M20 44V27C20 23 23 20 27 20H44"
+                                    stroke="currentColor"
+                                    stroke-width="6"
+                                    stroke-linecap="round"
+                                />
+
+                                <path
+                                    d="M76 20H93C97 20 100 23 100 27V44"
+                                    stroke="currentColor"
+                                    stroke-width="6"
+                                    stroke-linecap="round"
+                                />
+
+                                <path
+                                    d="M100 76V93C100 97 97 100 93 100H76"
+                                    stroke="currentColor"
+                                    stroke-width="6"
+                                    stroke-linecap="round"
+                                />
+
+                                <path
+                                    d="M44 100H27C23 100 20 97 20 93V76"
+                                    stroke="currentColor"
+                                    stroke-width="6"
+                                    stroke-linecap="round"
+                                />
+
+                                <path
+                                    d="M52 39H68V52H81V68H68V81H52V68H39V52H52V39Z"
+                                    fill="currentColor"
+                                />
+
+                            </svg>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="bs-tech-floating first">
+                        CNN / CLASSIFICATION
+                    </div>
+
+                    <div class="bs-tech-floating second">
+                        HSV / COLOR INFORMATION
+                    </div>
+
+                </div>
+
+
+                <!-- Technology description -->
+
+                <div class="bs-tech-copy">
+
+                    <h3>
+                        Technology that helps
+                        you explore.
+                    </h3>
+
+                    <p>
+                        Convolutional Neural Network
+                        digunakan untuk menghasilkan
+                        prediksi kategori gambar
+                        berdasarkan model yang telah
+                        dilatih.
+                    </p>
+
+                    <p>
+                        HSV memberikan informasi
+                        mengenai rona, saturasi,
+                        dan tingkat kecerahan citra.
+                    </p>
+
+                    <p>
+                        BurnScan merupakan prototipe
+                        penelitian dan bukan
+                        alat diagnosis medis.
+                    </p>
+
+                    <a
+                        class="bs-pill"
+                        href="{{ url_for('tentang') }}"
+                    >
+                        Kenali Teknologi ↗
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ===================================
+         SCENE 4 - FINAL CTA
+    ==================================== -->
+
+    <section class="bs-final">
+
+        <div class="bs-wrap">
+
+            <span class="bs-eyebrow">
+                BURNSCAN / START EXPLORING
+            </span>
+
+            <h2>
+                START WITH<br>
+                <span>ONE IMAGE.</span>
+            </h2>
+
+            <p>
+                Coba klasifikasi gambar menggunakan
+                BurnScan dan pelajari informasi
+                yang ditampilkan.
+            </p>
+
             <a
-                href="{{ url_for('edukasi') }}"
-                class="btn-outline"
+                href="{{ url_for('deteksi') }}"
+                class="bs-pill"
             >
-                Baca Panduan
+                Mulai Deteksi ↗
             </a>
 
         </div>
 
-    </div>
+    </section>
 
-</section>
+</div>
+
+{% endblock %}
 
 
-<!-- CTA AKHIR -->
-<section class="cta-section">
+{% block extra_js %}
+<script>
+/* =========================================
+   BURNSCAN PARALLAX SCRIPT
+========================================= */
 
-    <div class="container cta-content">
+(() => {
 
-        <span class="section-eyebrow">
-            MULAI SEKARANG
-        </span>
+    const items = [
+        ...document.querySelectorAll(
+            ".bs-parallax [data-parallax]"
+        )
+    ];
 
-        <h2>
-            Siap mencoba BurnScan?
-        </h2>
+    const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    );
 
-        <p>
-            Pilih foto, lakukan analisis,
-            dan baca edukasinya dalam
-            satu halaman yang sederhana.
-        </p>
+    if (!items.length) return;
 
-        <a
-            href="{{ url_for('deteksi') }}"
-            class="btn-primary"
-        >
-            Mulai Deteksi
-            <span aria-hidden="true">→</span>
-        </a>
+    let ticking = false;
 
-    </div>
+    /* =====================================
+       PARALLAX UPDATE
+    ===================================== */
 
-</section>
+    function updateParallax() {
 
+        if (reducedMotion.matches) {
+            ticking = false;
+            return;
+        }
+
+        const viewportHeight = window.innerHeight;
+
+        for (const element of items) {
+
+            const parent = element.parentElement;
+
+            if (!parent) continue;
+
+            const rect = parent.getBoundingClientRect();
+
+            if (
+                rect.bottom < -150 ||
+                rect.top > viewportHeight + 150
+            ) {
+                continue;
+            }
+
+            const speed = Number(
+                element.dataset.parallax
+            ) || 0;
+
+            const distance =
+                viewportHeight / 2 -
+                (rect.top + rect.height / 2);
+
+            const offset = Math.max(
+                -65,
+                Math.min(
+                    65,
+                    distance * speed
+                )
+            );
+
+            element.style.transform =
+                `translate3d(0, ${offset}px, 0)`;
+
+        }
+
+        ticking = false;
+
+    }
+
+    /* =====================================
+       PERFORMANCE OPTIMIZATION
+    ===================================== */
+
+    function requestUpdate() {
+
+        if (ticking || reducedMotion.matches) {
+            return;
+        }
+
+        ticking = true;
+
+        requestAnimationFrame(updateParallax);
+
+    }
+
+    /* =====================================
+       EVENTS
+    ===================================== */
+
+    window.addEventListener(
+        "scroll",
+        requestUpdate,
+        { passive: true }
+    );
+
+    window.addEventListener(
+        "resize",
+        requestUpdate
+    );
+
+    reducedMotion.addEventListener(
+        "change",
+        (event) => {
+
+            if (event.matches) {
+
+                items.forEach((element) => {
+                    element.style.transform = "";
+                });
+
+            } else {
+
+                requestUpdate();
+
+            }
+
+        }
+    );
+
+    requestUpdate();
+
+})();
+</script>
 {% endblock %}
