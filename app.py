@@ -31,13 +31,9 @@ LOW_CONF_THRESHOLD = 85.0
 EXPECTED_CLASSES = [
     "Level_1",
     "Level_2",
-<<<<<<< HEAD
     "Level_3",
     "Normal",
     "objek_tidak_dikenali",
-=======
-    "Level_3"
->>>>>>> 4a6fa7c215aed7d0eaba4e2745a9f49d7a5c6c52
 ]
 
 BURN_UI_CLASSES = ["Level_1", "Level_2", "Level_3"]
@@ -198,12 +194,7 @@ def load_burnscan_model():
 
     if output_shape[-1] != len(labels):
         raise RuntimeError(
-<<<<<<< HEAD
             f"Jumlah output model ({output_shape[-1]}) tidak sesuai jumlah label ({len(labels)})."
-=======
-            "Output model bukan tiga kelas. "
-            f"Output ditemukan: {output_shape}."
->>>>>>> 4a6fa7c215aed7d0eaba4e2745a9f49d7a5c6c52
         )
 
     cnn_model = loaded_model
@@ -267,9 +258,9 @@ def read_uploaded_image(upload):
 def preprocess_image(image):
     """
     Training & evaluasi:
-1. RGB
-2. Resize 224x224
-3. float32 dibagi 255.0
+    1. RGB
+    2. Resize 224x224
+    3. float32 dibagi 255.0
     (Rescaling ke -1..1 untuk MobileNetV2 sudah ada di dalam model)
     """
     resized = image.resize(IMAGE_SIZE, Image.Resampling.BILINEAR)
@@ -278,26 +269,20 @@ def preprocess_image(image):
 
 
 # ============================================
-# 6. LABEL HASIL (3 TINGKAT LUKA BAKAR)
+# 6. LABEL HASIL (5 KELAS MODEL / 3 TINGKAT LUKA BAKAR)
 # ============================================
 
 LABELS = {
-<<<<<<< HEAD
     "Level_1": "Luka Bakar Ringan (Level 1)",
     "Level_2": "Luka Bakar Sedang (Level 2)",
     "Level_3": "Luka Bakar Berat (Level 3)",
     "Normal": "Bukan Luka Bakar / Kulit Normal",
     "objek_tidak_dikenali": "Silakan Ambil Ulang Foto Kulit",
-=======
-    "Level_1": "Luka Bakar Ringan",
-    "Level_2": "Luka Bakar Sedang",
-    "Level_3": "Luka Bakar Berat"
->>>>>>> 4a6fa7c215aed7d0eaba4e2745a9f49d7a5c6c52
 }
 
 
 # ============================================
-# 7. EDUKASI (3 TINGKAT LUKA BAKAR)
+# 7. EDUKASI (3 TINGKAT LUKA BAKAR & NON-LUKA BAKAR)
 # ============================================
 
 EDUKASI = {
@@ -320,7 +305,6 @@ EDUKASI = {
         "5. Dapatkan penilaian atau pemeriksaan tenaga medis, terutama jika luka cukup luas, sangat nyeri, atau berada di area sensitif."
     ),
     "Level_3": (
-<<<<<<< HEAD
         "Luka bakar berat berisiko tinggi dan memerlukan penanganan medis darurat segera. "
         "Langkah Pertolongan Pertama (P3K): "
         "1. Segera hubungi layanan darurat atau bawa korban ke fasilitas kesehatan terdekat tanpa menunda. "
@@ -337,15 +321,6 @@ EDUKASI = {
         "Silakan ambil ulang foto yang berupa kulit. "
         "Arahkan kamera langsung ke area kulit luka bakar dengan pencahayaan terang dan merata serta pastikan foto tidak buram."
     ),
-=======
-        "Segera cari pertolongan medis darurat. "
-        "Jangan menarik pakaian yang menempel "
-        "pada luka. Lindungi luka secara longgar "
-        "dengan penutup bersih dan kering. "
-        "Hindari pendinginan luas yang dapat "
-        "menyebabkan hipotermia."
-    )
->>>>>>> 4a6fa7c215aed7d0eaba4e2745a9f49d7a5c6c52
 }
 
 
@@ -360,20 +335,8 @@ def predict_image(image):
 
     probabilities = np.asarray(predictions[0], dtype=np.float32)
 
-<<<<<<< HEAD
     if len(probabilities) != len(class_names):
         raise RuntimeError("Jumlah probabilitas tidak sesuai jumlah kelas model.")
-=======
-    probabilities = np.asarray(
-        predictions[0],
-        dtype=np.float32
-    )
-
-    if len(probabilities) != len(class_names):
-        raise RuntimeError(
-            "Model tidak menghasilkan tiga probabilitas."
-        )
->>>>>>> 4a6fa7c215aed7d0eaba4e2745a9f49d7a5c6c52
 
     if not np.all(np.isfinite(probabilities)):
         raise RuntimeError("Output prediksi model tidak valid.")

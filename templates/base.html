@@ -24,8 +24,6 @@
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}?v=logo-medical-1">
 
-    {% block extra_css %}{% endblock %}
-
     <style>
         /* ==========================================
            BURNSCAN - FINAL NAVBAR & LOGO
@@ -666,6 +664,8 @@
             }
         }
     </style>
+
+    {% block extra_css %}{% endblock %}
 </head>
 
 <body>

@@ -1012,6 +1012,13 @@
                             class="bsd-button bsd-button-secondary">
                             Unduh PDF ↓
                         </button>
+
+                        <a class="bsd-button bsd-button-secondary"
+                           id="bsdDownload"
+                           href="#"
+                           hidden>
+                            Unduh PNG ↓
+                        </a>
                     </div>
                 </div>
 
@@ -1088,24 +1095,9 @@
                     <ul class="bsd-edu-steps" id="bsdEduSteps"></ul>
                 </div>
 
-<<<<<<< HEAD
                 <p class="bsd-result-disclaimer">
                     Prediksi AI bersifat edukatif dan tidak menggantikan
                     pemeriksaan tenaga kesehatan profesional.
-=======
-   <div style="margin-top:24px">
-    <a class="bsd-button bsd-button-secondary"
-       id="bsdDownload"
-       href="#"
-       hidden>
-        Unduh Hasil ↓
-    </a>
-</div>
-
-                <p class="bsd-muted">
-                    Prediksi AI tidak menggantikan
-                    pemeriksaan tenaga kesehatan.
->>>>>>> 4a6fa7c215aed7d0eaba4e2745a9f49d7a5c6c52
                 </p>
 
             </section>
@@ -1186,6 +1178,7 @@
 
     const downloadTxtBtn = $("bsdDownloadTxt");
     const printReportBtn = $("bsdPrintReport");
+    const downloadButton = $("bsdDownload");
 
     const camera = $("bsdCamera");
     const openCameraButton = $("bsdOpenCamera");
@@ -1375,6 +1368,7 @@
         setStatus("GAMBAR SIAP");
         resultPanel.hidden = true;
         resultPanel.classList.remove("is-visible");
+        downloadButton.hidden = true;
         lastAnalysisReport = "";
 
         return true;
@@ -1407,6 +1401,7 @@
         resultPanel.hidden = true;
         resultPanel.classList.remove("is-visible");
         warningBanner.hidden = true;
+        downloadButton.hidden = true;
         lastAnalysisReport = "";
 
         setError("");
@@ -1766,8 +1761,7 @@
                 "Catatan: BurnScan merupakan prototipe penelitian dan bukan pengganti diagnosis medis."
             ].filter(Boolean).join("\n");
 
-const downloadLink = $("bsdDownload");
-downloadLink.hidden = false;
+            downloadButton.hidden = false;
 
             resultPanel.hidden = false;
             triggerSlowmo(resultPanel);
@@ -1788,156 +1782,143 @@ downloadLink.hidden = false;
         }
     });
 
+    // ==========================================
+    // DOWNLOAD HASIL ANALISIS DALAM FORMAT PNG
+    // ==========================================
 
-// ==========================================
-// DOWNLOAD HASIL ANALISIS DALAM FORMAT PNG
-// ==========================================
+    downloadButton.addEventListener("click", function (event) {
+        event.preventDefault();
 
-const downloadButton = $("bsdDownload");
+        const photo = $("bsdPreviewImage");
 
-downloadButton.addEventListener("click", async function (event) {
-    event.preventDefault();
-
-    const photo = $("bsdPreviewImage");
-
-    if (!photo || !photo.complete || !photo.naturalWidth) {
-        alert("Foto hasil analisis tidak ditemukan.");
-        return;
-    }
-
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
-
-    canvas.width = 1100;
-    canvas.height = 1550;
-
-    // Background
-    ctx.fillStyle = "#f4f7fa";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Header
-    ctx.fillStyle = "#102b46";
-    ctx.fillRect(0, 0, 1100, 170);
-
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 48px Arial";
-    ctx.fillText("BURN SCAN", 70, 85);
-
-    ctx.font = "23px Arial";
-    ctx.fillText("HASIL ANALISIS LUKA BAKAR", 70, 125);
-
-    // Judul foto
-    ctx.fillStyle = "#102b46";
-    ctx.font = "bold 30px Arial";
-    ctx.fillText("FOTO YANG DIANALISIS", 70, 225);
-
-    // Foto asli
-    const maxW = 960;
-    const maxH = 430;
-
-    const scale = Math.min(
-        maxW / photo.naturalWidth,
-        maxH / photo.naturalHeight
-    );
-
-    const imgW = photo.naturalWidth * scale;
-    const imgH = photo.naturalHeight * scale;
-
-    const imgX = (1100 - imgW) / 2;
-    const imgY = 250 + (maxH - imgH) / 2;
-
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(55, 245, 990, 450);
-
-    ctx.drawImage(photo, imgX, imgY, imgW, imgH);
-
-    // Informasi hasil CNN
-    ctx.fillStyle = "#102b46";
-    ctx.font = "bold 32px Arial";
-    ctx.fillText("HASIL PREDIKSI CNN", 70, 750);
-
-    const results = [
-        ["Prediksi", $("bsdLabel").textContent],
-        ["Confidence", $("bsdConfidence").textContent],
-        ["Hue", $("bsdHue").textContent],
-        ["Saturation", $("bsdSaturation").textContent],
-        ["Value", $("bsdValue").textContent],
-        ["Model Category", $("bsdClass").textContent]
-    ];
-
-    let y = 815;
-
-    results.forEach(([label, value]) => {
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(65, y - 35, 970, 65);
-
-        ctx.fillStyle = "#526477";
-        ctx.font = "23px Arial";
-        ctx.fillText(label, 90, y + 5);
-
-        ctx.fillStyle = "#102b46";
-        ctx.font = "bold 23px Arial";
-        ctx.fillText(String(value), 510, y + 5);
-
-        y += 78;
-    });
-
-    // Edukasi
-    ctx.fillStyle = "#102b46";
-    ctx.font = "bold 30px Arial";
-    ctx.fillText("EDUKASI", 70, 1320);
-
-    ctx.fillStyle = "#334155";
-    ctx.font = "22px Arial";
-
-    const education = $("bsdEducation").textContent;
-    const words = education.split(/\s+/);
-    let line = "";
-    let textY = 1365;
-
-    words.forEach(word => {
-        const testLine = line + word + " ";
-
-        if (ctx.measureText(testLine).width > 950) {
-            ctx.fillText(line, 70, textY);
-            line = word + " ";
-            textY += 32;
-        } else {
-            line = testLine;
-        }
-    });
-
-    ctx.fillText(line, 70, textY);
-
-    // Disclaimer
-    ctx.fillStyle = "#64748b";
-    ctx.font = "18px Arial";
-    ctx.fillText(
-        "Hasil indikasi awal AI, bukan pengganti diagnosis tenaga kesehatan.",
-        70,
-        1510
-    );
-
-    // Unduh PNG
-    canvas.toBlob(function (blob) {
-        if (!blob) {
-            alert("Gagal membuat gambar hasil.");
+        if (!photo || !photo.complete || !photo.naturalWidth) {
+            setError("Foto hasil analisis tidak ditemukan.");
             return;
         }
 
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
+        const exportCanvas = document.createElement("canvas");
+        const ctx = exportCanvas.getContext("2d");
 
-        a.href = url;
-        a.download = "burnscan-hasil.png";
+        exportCanvas.width = 1100;
+        exportCanvas.height = 1420;
 
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+        // Background
+        ctx.fillStyle = "#f6f8f1";
+        ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
 
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }, "image/png");
-});
+        // Header
+        ctx.fillStyle = "#10281f";
+        ctx.fillRect(0, 0, 1100, 170);
+
+        ctx.fillStyle = "#b9f28b";
+        ctx.font = "bold 46px Arial";
+        ctx.fillText("BURNSCAN", 70, 82);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "22px Arial";
+        ctx.fillText("HASIL ANALISIS CITRA LUKA BAKAR (CNN 5 KELAS)", 70, 124);
+
+        // Judul foto
+        ctx.fillStyle = "#10281f";
+        ctx.font = "bold 28px Arial";
+        ctx.fillText("FOTO YANG DIANALISIS", 70, 225);
+
+        const maxW = 960;
+        const maxH = 420;
+        const scale = Math.min(maxW / photo.naturalWidth, maxH / photo.naturalHeight);
+        const imgW = photo.naturalWidth * scale;
+        const imgH = photo.naturalHeight * scale;
+        const imgX = (1100 - imgW) / 2;
+        const imgY = 250 + (maxH - imgH) / 2;
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(55, 245, 990, 440);
+        ctx.drawImage(photo, imgX, imgY, imgW, imgH);
+
+        // Informasi hasil CNN
+        ctx.fillStyle = "#10281f";
+        ctx.font = "bold 30px Arial";
+        ctx.fillText("RINGKASAN PREDIKSI CNN", 70, 740);
+
+        const results = [
+            ["Prediksi", $("bsdLabel").textContent],
+            ["Keyakinan Utama", $("bsdConfidence").textContent],
+            ["Kategori Model", $("bsdClass").textContent],
+            ["Level 1 (Ringan)", $("bsdValL1").textContent],
+            ["Level 2 (Sedang)", $("bsdValL2").textContent],
+            ["Level 3 (Berat)", $("bsdValL3").textContent]
+        ];
+
+        let y = 795;
+        results.forEach(([label, value]) => {
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(65, y - 32, 970, 56);
+
+            ctx.fillStyle = "#3e5345";
+            ctx.font = "22px Arial";
+            ctx.fillText(label, 90, y + 4);
+
+            ctx.fillStyle = "#10281f";
+            ctx.font = "bold 22px Arial";
+            ctx.fillText(String(value || "—"), 480, y + 4);
+
+            y += 68;
+        });
+
+        // Edukasi
+        ctx.fillStyle = "#10281f";
+        ctx.font = "bold 28px Arial";
+        ctx.fillText("PANDUAN EDUKASI / P3K", 70, 1225);
+
+        ctx.fillStyle = "#243c2e";
+        ctx.font = "21px Arial";
+
+        const education = $("bsdEducation").textContent || "";
+        const words = education.split(/\s+/);
+        let line = "";
+        let textY = 1265;
+
+        words.forEach(word => {
+            const testLine = line + word + " ";
+            if (ctx.measureText(testLine).width > 950) {
+                ctx.fillText(line, 70, textY);
+                line = word + " ";
+                textY += 30;
+            } else {
+                line = testLine;
+            }
+        });
+        if (line.trim()) {
+            ctx.fillText(line, 70, textY);
+        }
+
+        // Disclaimer
+        ctx.fillStyle = "#568263";
+        ctx.font = "18px Arial";
+        ctx.fillText(
+            "Prediksi AI bersifat edukatif dan bukan pengganti diagnosis tenaga kesehatan.",
+            70,
+            1385
+        );
+
+        exportCanvas.toBlob(function (blob) {
+            if (!blob) {
+                setError("Gagal membuat gambar hasil PNG.");
+                return;
+            }
+
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `burnscan-hasil-${Date.now()}.png`;
+
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }, "image/png");
+    });
 
 })();
 </script>
