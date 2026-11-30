@@ -1,4 +1,3 @@
-
 from pathlib import Path
 import json
 import shutil
@@ -23,8 +22,8 @@ EPOCHS_HEAD = 12
 EPOCHS_FINE = 25
 FINE_TUNE_LAYERS = 80
 
-# Tambahan bobot Level 2
-LEVEL2_EXTRA_WEIGHT = 1.5
+# Atur ke 1.0 agar Level_2 tidak terlalu ditarik saat Level_3 ambigu
+LEVEL2_EXTRA_WEIGHT = 1.0
 
 # DAFTAR 5 KELAS
 # Harus sama persis dengan nama folder dataset
@@ -37,7 +36,7 @@ CLASS_NAMES = [
 ]
 
 ALLOWED_EXTENSIONS = {
-    ".jpg", ".jpeg", ".png", ".bmp", ".gif"
+    ".jpg", ".jpeg", ".png", ".bmp", ".gif", ".webp"
 }
 
 tf.keras.utils.set_random_seed(42)
@@ -62,7 +61,6 @@ for split in ["train", "val", "test"]:
             f"Folder tidak ditemukan: {split_dir}"
         )
 
-    # Periksa jika ada folder kelas tambahan
     actual_classes = sorted(
         folder.name
         for folder in split_dir.iterdir()
@@ -142,7 +140,6 @@ def load_dataset(folder, shuffle=False):
     )
 
 
-# Normalisasi RGB 0-255 menjadi 0-1
 def normalize_rgb(images, labels):
 
     images = tf.cast(images, tf.float32) / 255.0
@@ -201,9 +198,7 @@ class_weight = {
     for i in range(len(CLASS_NAMES))
 }
 
-# Pertahankan bobot tambahan Level 2
 level2_index = CLASS_NAMES.index("Level_2")
-
 class_weight[level2_index] *= LEVEL2_EXTRA_WEIGHT
 
 print("\nBobot kelas:")
@@ -230,7 +225,6 @@ base = tf.keras.applications.MobileNetV2(
 
 base.trainable = False
 
-# Augmentasi pada data training
 augment = models.Sequential([
     layers.RandomFlip("horizontal_and_vertical"),
     layers.RandomRotation(0.15),
@@ -253,8 +247,6 @@ inputs = layers.Input(
 
 x = augment(inputs)
 
-# Input 0-1 dikonversi menjadi -1 sampai 1
-# Sesuai kebutuhan MobileNetV2
 x = layers.Rescaling(
     scale=2.0,
     offset=-1.0
@@ -267,7 +259,6 @@ x = layers.Dropout(0.3)(x)
 x = layers.Dense(128, activation="relu")(x)
 x = layers.Dropout(0.3)(x)
 
-# Output otomatis mengikuti jumlah kelas
 outputs = layers.Dense(
     len(CLASS_NAMES),
     activation="softmax"
@@ -346,7 +337,6 @@ base.trainable = True
 for layer in base.layers[:-FINE_TUNE_LAYERS]:
     layer.trainable = False
 
-# BatchNormalization dibuat tetap stabil
 for layer in base.layers:
     if isinstance(
         layer,
@@ -387,6 +377,7 @@ print(
 
 y_true = []
 y_pred = []
+y_conf = []
 
 for images, labels in test_data:
 
@@ -404,6 +395,10 @@ for images, labels in test_data:
             probabilities,
             axis=1
         ).tolist()
+    )
+
+    y_conf.extend(
+        (np.max(probabilities, axis=1) * 100.0).tolist()
     )
 
 matrix = np.zeros(
@@ -442,35 +437,29 @@ for i, name in enumerate(CLASS_NAMES):
 
 
 # ===================================
-# GAMBAR LEVEL 2 SALAH PREDIKSI
+# GAMBAR SALAH PREDIKSI (FOKUS LEVEL 3 & OBJEK TIDAK DIKENALI)
 # ===================================
 
-level2_index = CLASS_NAMES.index("Level_2")
+for target_label in ["Level_3", "objek_tidak_dikenali", "Level_2"]:
+    target_idx = CLASS_NAMES.index(target_label)
+    print(f"\nGambar {target_label} yang salah diprediksi:")
 
-print("\nGambar Level_2 yang salah diprediksi:")
-
-ada_salah = False
-
-for path, actual, predicted in zip(
-    test_raw.file_paths,
-    y_true,
-    y_pred
-):
-
-    if (
-        actual == level2_index
-        and predicted != level2_index
+    ada_salah = False
+    for path, actual, predicted, conf in zip(
+        test_raw.file_paths,
+        y_true,
+        y_pred,
+        y_conf
     ):
+        if actual == target_idx and predicted != target_idx:
+            ada_salah = True
+            print(
+                f"  {Path(path).name} "
+                f"-> {CLASS_NAMES[predicted]} ({conf:.2f}%)"
+            )
 
-        ada_salah = True
-
-        print(
-            f"  {Path(path).name} "
-            f"-> {CLASS_NAMES[predicted]}"
-        )
-
-if not ada_salah:
-    print("  Tidak ada kesalahan Level_2.")
+    if not ada_salah:
+        print(f"  Tidak ada kesalahan {target_label}.")
 
 
 # ===================================

@@ -1,45 +1,152 @@
-
 {% extends "base.html" %}
 
 {% block title %}Edukasi | BurnScan{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Slowmo berurutan satu per satu di halaman Edukasi */
+  .edu-slowmo {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+
+  .edu-slowmo.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .edu-hero-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 44px;
+    align-items: center;
+  }
+
+  .edu-hero-visual {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .edu-hero-visual::before {
+    content: "";
+    position: absolute;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      rgba(185, 242, 139, 0.22),
+      transparent 70%
+    );
+    filter: blur(22px);
+    pointer-events: none;
+  }
+
+  .edu-hero-card {
+    position: relative;
+    z-index: 1;
+    width: min(410px, 100%);
+    padding: 10px;
+    border-radius: 26px;
+    border: 1px solid rgba(185, 242, 139, 0.35);
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.08),
+      rgba(16, 40, 31, 0.55)
+    );
+    backdrop-filter: blur(10px);
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    transition:
+      opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.35s ease;
+  }
+
+  .edu-hero-card.is-visible:hover {
+    transform: translateY(-4px);
+    border-color: rgba(185, 242, 139, 0.6);
+  }
+
+  .edu-hero-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 18px;
+  }
+
+  @media (max-width: 900px) {
+    .edu-hero-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .edu-slowmo,
+    .edu-hero-card {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+{% endblock %}
 
 {% block content %}
 
 <!-- HERO -->
 <section class="page-hero">
-  <div class="container">
+  <div class="container edu-hero-grid">
 
-    <span class="eyebrow eyebrow-lime hero-signal">
-      BURNSCAN / FIRST AID
-    </span>
+    <div>
+      <span class="eyebrow eyebrow-lime hero-signal edu-slowmo" data-initial="true">
+        BURNSCAN / PERTOLONGAN PERTAMA
+      </span>
 
-    <h1>
-      KNOW THE RISK.<br>
-      <span>TAKE ACTION.</span>
-    </h1>
+      <h1 class="edu-slowmo" data-initial="true">
+        KENALI RISIKO.<br>
+        <span>AMBIL TINDAKAN.</span>
+      </h1>
 
-    <p>
-      Kenali pertolongan pertama luka bakar akibat panas,
-      tindakan yang perlu dihindari, dan tanda bahaya
-      yang memerlukan pertolongan medis.
-    </p>
+      <p class="edu-slowmo" data-initial="true">
+        Kenali pertolongan pertama luka bakar akibat panas,
+        tindakan yang perlu dihindari, dan tanda bahaya
+        yang memerlukan pertolongan medis.
+      </p>
+    </div>
+
+    <div class="edu-hero-visual">
+      <div class="edu-hero-card edu-slowmo" data-initial="true">
+        <img
+          src="{{ url_for('static', filename='img/p3k.jpg') }}"
+          alt="Panduan Pertolongan Pertama Luka Bakar BurnScan"
+        >
+      </div>
+    </div>
 
   </div>
 </section>
 
-<!-- FIRST AID -->
+<!-- LANGKAH PERTAMA -->
 <section class="section section-white">
   <div class="container split-layout">
 
-    <div class="reveal">
-      <span class="eyebrow">01 / FIRST RESPONSE</span>
+    <div>
+      <span class="eyebrow edu-slowmo">01 / RESPON PERTAMA</span>
 
-      <h2 class="display-heading">
-        THE RIGHT<br>
-        <span>FIRST STEP.</span>
+      <h2 class="display-heading edu-slowmo">
+        LANGKAH AWAL<br>
+        <span>YANG TEPAT.</span>
       </h2>
 
-      <p class="section-lead">
+      <p class="section-lead edu-slowmo">
         Pertolongan pertama yang sesuai dapat membantu
         membatasi dampak luka bakar akibat panas.
       </p>
@@ -47,7 +154,7 @@
 
     <div class="numbered-list">
 
-      <article class="numbered-row reveal">
+      <article class="numbered-row edu-slowmo">
         <span>01</span>
         <div>
           <h3>Hentikan paparan panas</h3>
@@ -58,7 +165,7 @@
         </div>
       </article>
 
-      <article class="numbered-row reveal">
+      <article class="numbered-row edu-slowmo">
         <span>02</span>
         <div>
           <h3>Dinginkan area luka</h3>
@@ -70,7 +177,7 @@
         </div>
       </article>
 
-      <article class="numbered-row reveal">
+      <article class="numbered-row edu-slowmo">
         <span>03</span>
         <div>
           <h3>Lepaskan aksesori ketat</h3>
@@ -82,7 +189,7 @@
         </div>
       </article>
 
-      <article class="numbered-row reveal">
+      <article class="numbered-row edu-slowmo">
         <span>04</span>
         <div>
           <h3>Lindungi luka</h3>
@@ -93,7 +200,7 @@
         </div>
       </article>
 
-      <article class="numbered-row reveal">
+      <article class="numbered-row edu-slowmo">
         <span>05</span>
         <div>
           <h3>Perhatikan tanda bahaya</h3>
@@ -109,70 +216,70 @@
   </div>
 </section>
 
-<!-- AVOID -->
+<!-- HAL YANG DIHINDARI -->
 <section class="section section-cream">
   <div class="container split-layout">
 
-    <div class="reveal">
-      <span class="eyebrow">02 / WHAT TO AVOID</span>
+    <div>
+      <span class="eyebrow edu-slowmo">02 / HAL YANG PERLU DIHINDARI</span>
 
-      <h2 class="display-heading">
-        AVOID THESE<br>
-        <span>MISTAKES.</span>
+      <h2 class="display-heading edu-slowmo">
+        HINDARI KESALAHAN<br>
+        <span>BERIKUT INI.</span>
       </h2>
     </div>
 
-    <div class="notice-box reveal">
-      <h3>Jangan lakukan hal berikut</h3>
+    <div class="notice-box edu-slowmo">
+      <h3 class="edu-slowmo">Jangan lakukan hal berikut</h3>
 
       <ul>
-        <li>Mengoleskan pasta gigi, mentega, atau minyak.</li>
-        <li>Menempelkan es langsung pada luka.</li>
-        <li>Memecahkan lepuhan secara sengaja.</li>
-        <li>Menarik pakaian yang melekat pada kulit.</li>
+        <li class="edu-slowmo">Mengoleskan pasta gigi, mentega, atau minyak.</li>
+        <li class="edu-slowmo">Menempelkan es langsung pada luka.</li>
+        <li class="edu-slowmo">Memecahkan lepuhan secara sengaja.</li>
+        <li class="edu-slowmo">Menarik pakaian yang melekat pada kulit.</li>
       </ul>
     </div>
 
   </div>
 </section>
 
-<!-- WARNING SIGNS -->
+<!-- TANDA BAHAYA -->
 <section class="section section-white">
   <div class="container split-layout">
 
-    <div class="reveal">
-      <span class="eyebrow">03 / WARNING SIGNS</span>
+    <div>
+      <span class="eyebrow edu-slowmo">03 / TANDA BAHAYA</span>
 
-      <h2 class="display-heading">
-        KNOW WHEN<br>
-        <span>TO GET HELP.</span>
+      <h2 class="display-heading edu-slowmo">
+        KAPAN HARUS<br>
+        <span>KE TENAGA MEDIS.</span>
       </h2>
     </div>
 
-    <div class="notice-box notice-warning reveal">
-      <h3>Segera cari bantuan medis jika:</h3>
+    <div class="notice-box notice-warning edu-slowmo">
+      <h3 class="edu-slowmo">Segera cari bantuan medis jika:</h3>
 
       <ul>
-        <li>
+        <li class="edu-slowmo">
           Luka tampak dalam, luas, atau menghitam.
         </li>
-        <li>
+        <li class="edu-slowmo">
           Luka mengenai wajah, tangan, kaki,
           area genital, atau sendi besar.
         </li>
-        <li>
+        <li class="edu-slowmo">
           Luka disebabkan listrik atau bahan kimia.
         </li>
-        <li>
+        <li class="edu-slowmo">
           Ada kesulitan bernapas atau dugaan menghirup asap.
         </li>
-        <li>
+        <li class="edu-slowmo">
           Korban adalah bayi atau anak kecil,
           atau kondisinya mengkhawatirkan.
         </li>
       </ul>
 
-      <p>
+      <p class="edu-slowmo">
         Jangan menunggu hasil klasifikasi AI pada
         kondisi yang memerlukan pertolongan segera.
       </p>
@@ -181,28 +288,103 @@
   </div>
 </section>
 
-<!-- CLOSING -->
+<!-- PENUTUP -->
 <section class="closing-section">
-  <div class="container reveal">
+  <div class="container">
 
-    <span class="eyebrow">BURNSCAN / REMINDER</span>
+    <span class="eyebrow edu-slowmo">BURNSCAN / PENGINGAT</span>
 
-    <h2>
-      SAFETY<br>
-      <span>COMES FIRST.</span>
+    <h2 class="edu-slowmo">
+      KESELAMATAN<br>
+      <span>ADALAH UTAMA.</span>
     </h2>
 
-    <p>
+    <p class="edu-slowmo">
       BurnScan merupakan prototipe penelitian,
       bukan pengganti pemeriksaan tenaga kesehatan.
     </p>
 
     <a href="{{ url_for('deteksi') }}"
-       class="button button-dark">
+       class="button button-dark edu-slowmo">
       Buka Halaman Deteksi ↗
     </a>
 
   </div>
 </section>
 
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+  "use strict";
+
+  const items = [...document.querySelectorAll(".edu-slowmo")];
+  if (!items.length) return;
+
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
+  function showWithStagger(el, delayMs = 0) {
+    if (!el || el.classList.contains("is-visible")) return;
+    window.setTimeout(() => {
+      requestAnimationFrame(() => {
+        el.classList.add("is-visible");
+      });
+    }, delayMs);
+  }
+
+  if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+    items.forEach(el => el.classList.add("is-visible"));
+    return;
+  }
+
+  // Hero langsung gerak satu per satu saat halaman dibuka
+  const initialItems = items.filter(el => el.dataset.initial === "true");
+  initialItems.forEach((el, idx) => {
+    showWithStagger(el, idx * 140);
+  });
+
+  // Elemen saat di-scroll muncul satu per satu
+  let pendingQueue = [];
+  let flushTimer = null;
+
+  function flushScrollQueue() {
+    flushTimer = null;
+    pendingQueue.forEach((el, idx) => {
+      showWithStagger(el, idx * 110);
+    });
+    pendingQueue = [];
+  }
+
+  const observer = new IntersectionObserver(
+    (entries, obs) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const target = entry.target;
+        obs.unobserve(target);
+
+        if (!target.classList.contains("is-visible") && !pendingQueue.includes(target)) {
+          pendingQueue.push(target);
+        }
+      });
+
+      if (pendingQueue.length && !flushTimer) {
+        flushTimer = window.setTimeout(flushScrollQueue, 40);
+      }
+    },
+    {
+      threshold: 0.15,
+      rootMargin: "0px 0px -20px 0px"
+    }
+  );
+
+  items.forEach(el => {
+    if (el.dataset.initial !== "true") {
+      observer.observe(el);
+    }
+  });
+})();
+</script>
 {% endblock %}

@@ -1,68 +1,150 @@
-
 {% extends "base.html" %}
 
 {% block title %}Tentang | BurnScan{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Slowmo berurutan satu per satu di halaman Tentang */
+  .abt-slowmo {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+
+  .abt-slowmo.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .about-hero-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 44px;
+    align-items: center;
+  }
+
+  .about-hero-visual {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .about-hero-card {
+    width: min(410px, 100%);
+    padding: 8px;
+    border-radius: 24px;
+    border: 1px solid rgba(185, 242, 139, 0.35);
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.38);
+    transition:
+      opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.35s ease;
+  }
+
+  .about-hero-card.is-visible:hover {
+    transform: translateY(-4px);
+    border-color: rgba(185, 242, 139, 0.6);
+  }
+
+  .about-hero-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+  }
+
+  @media (max-width: 900px) {
+    .about-hero-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .abt-slowmo,
+    .about-hero-card {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+{% endblock %}
 
 {% block content %}
 
 <!-- HERO -->
 <section class="page-hero">
-  <div class="container">
-    <span class="eyebrow eyebrow-lime hero-signal">
-      BURNSCAN / ABOUT
-    </span>
+  <div class="container about-hero-grid">
+    <div>
+      <span class="eyebrow eyebrow-lime hero-signal abt-slowmo" data-initial="true">
+        BURNSCAN / TENTANG SISTEM
+      </span>
 
-    <h1>
-      DISCOVER THE<br>
-      <span>TECHNOLOGY.</span>
-    </h1>
+      <h1 class="abt-slowmo" data-initial="true">
+        KENALI TEKNOLOGI<br>
+        <span>DI BALIK BURNSCAN.</span>
+      </h1>
 
-    <p>
-      Kenali teknologi di balik BurnScan, mulai dari
-      klasifikasi gambar berbasis CNN hingga informasi
-      karakteristik warna menggunakan HSV.
-    </p>
+      <p class="abt-slowmo" data-initial="true">
+        Pelajari cara kerja BurnScan, mulai dari praproses
+        citra menggunakan OpenCV hingga klasifikasi tingkat
+        keparahan luka bakar berbasis CNN MobileNetV2.
+      </p>
+    </div>
+
+    <div class="about-hero-visual">
+      <div class="about-hero-card abt-slowmo" data-initial="true">
+        <img
+          src="{{ url_for('static', filename='img/burnscan_tentang.jpg') }}"
+          alt="Tentang BurnScan"
+        >
+      </div>
+    </div>
   </div>
 </section>
 
-<!-- INTRODUCTION -->
+<!-- PENGENALAN -->
 <section class="section section-white">
   <div class="container split-layout">
 
-    <div class="reveal">
-      <span class="eyebrow">01 / INTRODUCTION</span>
+    <div>
+      <span class="eyebrow abt-slowmo">01 / PENGENALAN</span>
 
-      <h2 class="display-heading">
-        WHAT IS<br>
+      <h2 class="display-heading abt-slowmo">
+        APA ITU<br>
         <span>BURNSCAN?</span>
       </h2>
     </div>
 
-    <div class="prose reveal">
-      <p>
+    <div class="prose">
+      <p class="abt-slowmo">
         BurnScan merupakan prototipe aplikasi berbasis web
-        untuk melakukan klasifikasi gambar kulit dan luka bakar
+        untuk melakukan deteksi dini tingkat keparahan luka bakar
         menggunakan teknologi kecerdasan buatan.
       </p>
 
-      <p>
+      <p class="abt-slowmo">
         Sistem memanfaatkan Convolutional Neural Network
-        (CNN) untuk mempelajari pola visual pada gambar
-        dan menghasilkan prediksi kategori.
+        (MobileNetV2) untuk mempelajari pola visual pada area kulit
+        luka bakar dan menghasilkan prediksi derajat keparahan.
       </p>
 
-      <p>
-        Selain klasifikasi CNN, BurnScan menyediakan informasi
-        analisis warna HSV dan edukasi mengenai pertolongan
-        pertama luka bakar.
+      <p class="abt-slowmo">
+        Selain klasifikasi CNN, BurnScan menyediakan indikator
+        tingkat keyakinan deteksi, penyaringan objek di luar
+        target, serta edukasi pertolongan pertama luka bakar.
       </p>
 
-      <div class="notice-box">
-        <h3>✳ Prototype for Education</h3>
-        <p>
-          BurnScan merupakan prototipe penelitian.
+      <div class="notice-box abt-slowmo">
+        <h3 class="abt-slowmo">✳ Prototipe untuk Edukasi</h3>
+        <p class="abt-slowmo">
+          BurnScan merupakan prototipe penelitian dan edukasi.
           Hasil klasifikasi tidak menggantikan diagnosis
-          atau pemeriksaan tenaga kesehatan.
+          atau pemeriksaan langsung tenaga medis.
         </p>
       </div>
     </div>
@@ -70,49 +152,50 @@
   </div>
 </section>
 
-<!-- TECHNOLOGY -->
+<!-- TEKNOLOGI -->
 <section class="section section-cream">
   <div class="container">
 
-    <div class="section-heading reveal">
-      <span class="eyebrow">02 / BEHIND THE SYSTEM</span>
+    <div class="section-heading">
+      <span class="eyebrow abt-slowmo">02 / TEKNOLOGI UTAMA</span>
 
-      <h2 class="display-heading">
-        TWO TECHNOLOGIES.<br>
-        <span>ONE EXPERIENCE.</span>
+      <h2 class="display-heading abt-slowmo">
+        DUA PENDEKATAN.<br>
+        <span>SATU ANALISIS.</span>
       </h2>
 
-      <p class="section-lead">
-        BurnScan menggunakan teknologi klasifikasi gambar
-        dan analisis warna dengan fungsi yang berbeda.
+      <p class="section-lead abt-slowmo">
+        BurnScan memadukan klasifikasi citra berbasis deep learning
+        dan praproses citra yang konsisten sebelum inferensi.
       </p>
     </div>
 
     <div class="card-grid">
-      <article class="info-card reveal">
-        <span class="eyebrow">01 / CLASSIFICATION</span>
+      <article class="info-card abt-slowmo">
+        <span class="eyebrow abt-slowmo">01 / KLASIFIKASI CITRA</span>
 
-        <div class="card-icon">◎</div>
+        <div class="card-icon abt-slowmo">◎</div>
 
-        <h3>Convolutional Neural Network</h3>
+        <h3 class="abt-slowmo">Convolutional Neural Network</h3>
 
-        <p>
-          CNN merupakan model deep learning yang digunakan
-          untuk mempelajari pola visual dan menghasilkan
-          prediksi berdasarkan kategori pelatihan.
+        <p class="abt-slowmo">
+          MobileNetV2 digunakan sebagai arsitektur CNN untuk
+          mengenali pola visual luka bakar dan mengklasifikasikan
+          citra secara efisien pada aplikasi web.
         </p>
       </article>
 
-      <article class="info-card reveal">
-        <span class="eyebrow">02 / COLOR ANALYSIS</span>
+      <article class="info-card abt-slowmo">
+        <span class="eyebrow abt-slowmo">02 / PRAPROSES CITRA</span>
 
-        <div class="card-icon">◉</div>
+        <div class="card-icon abt-slowmo">◉</div>
 
-        <h3>Hue, Saturation, Value</h3>
+        <h3 class="abt-slowmo">OpenCV Image Preprocessing</h3>
 
-        <p>
-          HSV merupakan representasi warna yang menjelaskan
-          rona, tingkat kejenuhan, dan kecerahan pada gambar.
+        <p class="abt-slowmo">
+          OpenCV menyiapkan citra masukan melalui penyesuaian
+          ukuran dan normalisasi agar kualitas input konsisten
+          saat diproses oleh model CNN.
         </p>
       </article>
     </div>
@@ -120,38 +203,35 @@
   </div>
 </section>
 
-<!-- CATEGORIES -->
+<!-- KATEGORI KLASIFIKASI -->
 <section class="section section-forest dark-section">
   <div class="container">
 
-    <div class="section-heading reveal">
-      <span class="eyebrow eyebrow-lime">
-        03 / CLASSIFICATION
+    <div class="section-heading">
+      <span class="eyebrow eyebrow-lime abt-slowmo">
+        03 / KLASIFIKASI LUKA BAKAR
       </span>
 
-      <h2 class="display-heading">
-        FIVE CATEGORIES.<br>
-        <span>ONE MODEL.</span>
+      <h2 class="display-heading abt-slowmo">
+        TIGA KATEGORI.<br>
+        <span>SATU MODEL.</span>
       </h2>
 
-      <p style="color:#d4e5d2">
-        Lima kategori keluaran yang digunakan
-        pada prototipe klasifikasi BurnScan.
+      <p class="abt-slowmo" style="color:#d4e5d2">
+        Tiga tingkat keparahan luka bakar utama yang menjadi fokus
+        panduan pada prototipe klasifikasi BurnScan.
       </p>
     </div>
 
     <div class="numbered-list dark-list">
 
       {% for number, title, desc in [
-        ("01", "Normal", "Kulit Normal"),
-        ("02", "Level 1", "Ringan"),
-        ("03", "Level 2", "Sedang"),
-        ("04", "Level 3", "Berat"),
-        ("05", "Objek Tidak Dikenali",
-         "Kategori prediksi objek non-kulit")
+        ("01", "Level 1", "Luka Bakar Ringan (Derajat 1)"),
+        ("02", "Level 2", "Luka Bakar Sedang (Derajat 2)"),
+        ("03", "Level 3", "Luka Bakar Berat (Derajat 3)")
       ] %}
 
-      <div class="numbered-row reveal">
+      <div class="numbered-row abt-slowmo">
         <span>{{ number }}</span>
 
         <div>
@@ -164,34 +244,111 @@
 
     </div>
 
-    <p style="margin-top:28px;color:#cbdcca;font-size:14px">
-      Label tersebut adalah keluaran model penelitian,
-      bukan penentuan keparahan luka secara klinis.
+    <p class="abt-slowmo" style="margin-top:28px;color:#cbdcca;font-size:14px">
+      Apabila tingkat keyakinan prediksi rendah, citra bukan area kulit luka bakar,
+      atau objek tidak dikenali, sistem akan mengarahkan pengguna untuk mengambil
+      ulang foto yang jelas. Label tersebut merupakan keluaran model penelitian,
+      bukan penentuan diagnosis klinis.
     </p>
 
   </div>
 </section>
 
-<!-- CLOSING -->
+<!-- PENUTUP -->
 <section class="closing-section">
-  <div class="container reveal">
-    <span class="eyebrow">BURNSCAN / EXPLORE</span>
+  <div class="container">
+    <span class="eyebrow abt-slowmo">BURNSCAN / MULAI MENCOBA</span>
 
-    <h2>
-      EXPLORE THE<br>
-      <span>PROCESS.</span>
+    <h2 class="abt-slowmo">
+      COBA PROSES<br>
+      <span>DETEKSI SEKARANG.</span>
     </h2>
 
-    <p>
-      Coba proses klasifikasi gambar menggunakan
+    <p class="abt-slowmo">
+      Uji klasifikasi citra luka bakar menggunakan
       teknologi BurnScan.
     </p>
 
     <a href="{{ url_for('deteksi') }}"
-       class="button button-dark">
+       class="button button-dark abt-slowmo">
       Mulai Deteksi ↗
     </a>
   </div>
 </section>
 
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+  "use strict";
+
+  const items = [...document.querySelectorAll(".abt-slowmo")];
+  if (!items.length) return;
+
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
+  function showWithStagger(el, delayMs = 0) {
+    if (!el || el.classList.contains("is-visible")) return;
+    window.setTimeout(() => {
+      requestAnimationFrame(() => {
+        el.classList.add("is-visible");
+      });
+    }, delayMs);
+  }
+
+  if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+    items.forEach(el => el.classList.add("is-visible"));
+    return;
+  }
+
+  // Hero langsung gerak satu per satu saat halaman dibuka
+  const initialItems = items.filter(el => el.dataset.initial === "true");
+  initialItems.forEach((el, idx) => {
+    showWithStagger(el, idx * 140);
+  });
+
+  // Elemen saat di-scroll muncul satu per satu
+  let pendingQueue = [];
+  let flushTimer = null;
+
+  function flushScrollQueue() {
+    flushTimer = null;
+    pendingQueue.forEach((el, idx) => {
+      showWithStagger(el, idx * 110);
+    });
+    pendingQueue = [];
+  }
+
+  const observer = new IntersectionObserver(
+    (entries, obs) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const target = entry.target;
+        obs.unobserve(target);
+
+        if (!target.classList.contains("is-visible") && !pendingQueue.includes(target)) {
+          pendingQueue.push(target);
+        }
+      });
+
+      if (pendingQueue.length && !flushTimer) {
+        flushTimer = window.setTimeout(flushScrollQueue, 40);
+      }
+    },
+    {
+      threshold: 0.15,
+      rootMargin: "0px 0px -20px 0px"
+    }
+  );
+
+  items.forEach(el => {
+    if (el.dataset.initial !== "true") {
+      observer.observe(el);
+    }
+  });
+})();
+</script>
 {% endblock %}

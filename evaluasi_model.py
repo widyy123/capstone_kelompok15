@@ -33,7 +33,7 @@ BATCH_SIZE = 16
 SPLIT = sys.argv[1] if len(sys.argv) > 1 else "test"
 
 # ===================================
-# MEMUAT MODEL DAN LABEL
+# MEMUAT MODEL DAN LABEL (3 KELAS)
 # ===================================
 
 print("Memuat model CNN BurnScan...")
@@ -42,7 +42,10 @@ model = tf.keras.models.load_model(MODEL_DIR / "burn_cnn.keras")
 with open(MODEL_DIR / "labels.json", encoding="utf-8") as f:
     CLASS_NAMES = json.load(f)
 
-print("Kategori:", CLASS_NAMES)
+if len(CLASS_NAMES) != 3:
+    print(f"Peringatan: jumlah label di labels.json adalah {len(CLASS_NAMES)}, bukan 3.")
+
+print("Kategori (3 kelas):", CLASS_NAMES)
 
 # ===================================
 # MEMBACA DATASET
@@ -69,19 +72,21 @@ def normalize_rgb(images, labels):
 dataset = dataset.map(normalize_rgb).prefetch(tf.data.AUTOTUNE)
 
 # ===================================
-# PREDIKSI
+# PREDIKSI & CONFIDENCE
 # ===================================
 
 print(f"Melakukan prediksi data {SPLIT} BurnScan...")
 
-y_true, y_pred = [], []
+y_true, y_pred, y_conf = [], [], []
 for images, labels in dataset:
     probs = model.predict(images, verbose=0)
     y_true.extend(labels.numpy().tolist())
     y_pred.extend(np.argmax(probs, axis=1).tolist())
+    y_conf.extend((np.max(probs, axis=1) * 100.0).tolist())
 
 y_true = np.array(y_true)
 y_pred = np.array(y_pred)
+y_conf = np.array(y_conf)
 
 # ===================================
 # HASIL
@@ -102,7 +107,7 @@ matrix = confusion_matrix(
 )
 
 print("\n" + "=" * 50)
-print(f"HASIL EVALUASI MODEL CNN BURNSCAN ({SPLIT.upper()})")
+print(f"HASIL EVALUASI MODEL CNN BURNSCAN 3 KELAS ({SPLIT.upper()})")
 print("=" * 50)
 print(f"Accuracy : {akurasi:.2f}%")
 print(f"QWK      : {qwk:.3f}  (kesesuaian berurutan, 1 = sempurna)")
@@ -110,26 +115,38 @@ print("\nClassification Report:")
 print(report)
 
 print("Confusion matrix (baris = label asli, kolom = prediksi)")
-print("           " + "  ".join(f"{n:>8s}" for n in CLASS_NAMES))
+print("           " + "  ".join(f"{n:>10s}" for n in CLASS_NAMES))
 for i, name in enumerate(CLASS_NAMES):
-    print(f"{name:10s} " + "  ".join(f"{v:8d}" for v in matrix[i]))
+    print(f"{name:10s} " + "  ".join(f"{v:10d}" for v in matrix[i]))
 
 print("\nAkurasi per kelas:")
 for i, name in enumerate(CLASS_NAMES):
     total = matrix[i].sum()
     benar = matrix[i][i]
     persen = benar / total * 100 if total else 0
-    print(f"  {name:8s}: {persen:5.1f}%  ({benar}/{total})")
+    print(f"  {name:10s}: {persen:5.1f}%  ({benar}/{total})")
 
-# Seberapa sering salah ke tingkat tetangga (1 vs 2, 2 vs 3)
+print("\nRata-rata & rentang confidence per kelas asli:")
+for i, name in enumerate(CLASS_NAMES):
+    mask = y_true == i
+    if np.any(mask):
+        print(
+            f"  {name:10s}: rata-rata {y_conf[mask].mean():5.2f}% "
+            f"(min {y_conf[mask].min():5.2f}%, max {y_conf[mask].max():5.2f}%)"
+        )
+
 print("\nKesalahan terbesar per kelas:")
 for i, name in enumerate(CLASS_NAMES):
     salah = matrix[i].copy()
     salah[i] = 0
     if salah.sum() > 0:
         j = int(np.argmax(salah))
-        print(f"  {name} paling sering ditebak sebagai {CLASS_NAMES[j]} "
-              f"({salah[j]} gambar)")
+        mask_pair = (y_true == i) & (y_pred == j)
+        avg_err_conf = y_conf[mask_pair].mean() if np.any(mask_pair) else 0.0
+        print(
+            f"  {name} paling sering ditebak sebagai {CLASS_NAMES[j]} "
+            f"({salah[j]} gambar, rata-rata confidence {avg_err_conf:.2f}%)"
+        )
 
 # ===================================
 # MENYIMPAN HASIL
@@ -141,6 +158,14 @@ with open(OUTPUT_DIR / f"laporan_{SPLIT}.txt", "w", encoding="utf-8") as f:
     f.write(report)
     f.write("\nConfusion matrix:\n")
     f.write(np.array2string(matrix))
+    f.write("\n\nRata-rata confidence per kelas asli:\n")
+    for i, name in enumerate(CLASS_NAMES):
+        mask = y_true == i
+        if np.any(mask):
+            f.write(
+                f"  {name}: rata-rata {y_conf[mask].mean():.2f}% "
+                f"(min {y_conf[mask].min():.2f}%, max {y_conf[mask].max():.2f}%)\n"
+            )
 
 fig, ax = plt.subplots(figsize=(6, 5))
 im = ax.imshow(matrix, cmap="Blues")
@@ -150,7 +175,7 @@ ax.set_xticklabels(CLASS_NAMES, rotation=30, ha="right")
 ax.set_yticklabels(CLASS_NAMES)
 ax.set_xlabel("Prediksi")
 ax.set_ylabel("Label asli")
-ax.set_title(f"Confusion Matrix ({SPLIT})")
+ax.set_title(f"Confusion Matrix 3 Kelas ({SPLIT})")
 batas = matrix.max() / 2 if matrix.max() else 0
 for i in range(len(CLASS_NAMES)):
     for j in range(len(CLASS_NAMES)):

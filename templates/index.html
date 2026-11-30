@@ -1,8 +1,7 @@
-
 {% extends "base.html" %}
 
 {% block title %}
-BurnScan | Intelligent Skin Analysis
+BurnScan | Analisis Kulit Cerdas
 {% endblock %}
 
 {% block extra_css %}
@@ -81,6 +80,24 @@ BurnScan | Intelligent Skin Analysis
 }
 
 /* =========================================
+   SCROLL REVEAL
+========================================= */
+
+[data-reveal] {
+    opacity: 0;
+    transform: translateY(36px);
+    transition:
+        opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+}
+
+[data-reveal].is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* =========================================
    HERO SECTION
 ========================================= */
 
@@ -130,16 +147,54 @@ BurnScan | Intelligent Skin Analysis
     text-align: center;
 }
 
+/* Tata letak 2 kolom (Teks di Kiri, Gambar di Kanan) */
+.bs-hero-split {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 44px;
+    align-items: center;
+    text-align: left;
+}
+
+.bs-hero-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.bs-hero-right {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.bs-hero-preview {
+    width: min(390px, 100%);
+    padding: 8px;
+    border-radius: 24px;
+    border: 1px solid rgba(185, 242, 139, 0.35);
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.38);
+}
+
+.bs-hero-preview img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+}
+
 .bs-hero .bs-eyebrow {
     color: var(--bs-green);
 }
 
 .bs-hero h1 {
     max-width: 1050px;
-    margin: 25px auto 0;
+    margin: 25px 0 0;
 
     color: white;
-    font-size: clamp(58px, 8.5vw, 125px);
+    font-size: clamp(50px, 6.2vw, 92px);
     font-weight: 900;
     line-height: 0.94;
 }
@@ -149,8 +204,8 @@ BurnScan | Intelligent Skin Analysis
 }
 
 .bs-hero-description {
-    max-width: 600px;
-    margin: 28px auto 0;
+    max-width: 560px;
+    margin: 28px 0 0;
 
     color: #d7e6d5;
 
@@ -161,7 +216,7 @@ BurnScan | Intelligent Skin Analysis
 .bs-hero-actions {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     flex-wrap: wrap;
 
     gap: 22px;
@@ -201,9 +256,6 @@ BurnScan | Intelligent Skin Analysis
     margin-top: 35px;
 }
 
-/* Wrapper untuk parallax agar animasi
-   CSS dan JavaScript tidak bertabrakan */
-
 .bs-parallax-layer {
     position: absolute;
 
@@ -233,14 +285,10 @@ BurnScan | Intelligent Skin Analysis
     border: 1px dashed rgba(185, 242, 139, 0.22);
 }
 
-/* Ring luar berputar */
-
 .bs-ring-rotate {
     animation:
         bsOrbitRotate 35s linear infinite;
 }
-
-/* Ring tengah berdenyut lembut */
 
 .bs-ring-breathe {
     animation:
@@ -285,8 +333,6 @@ BurnScan | Intelligent Skin Analysis
         0 25px 90px rgba(0, 0, 0, 0.28),
         inset -15px -20px 45px rgba(0, 0, 0, 0.1);
 }
-
-/* Lubang lingkaran */
 
 .bs-orb-medical::before {
     content: "";
@@ -355,8 +401,6 @@ BurnScan | Intelligent Skin Analysis
    ANIMATION KEYFRAMES
 ========================================= */
 
-/* 1. Lingkaran melayang */
-
 @keyframes bsFloat {
     0%, 100% {
         transform: translateY(0);
@@ -367,8 +411,6 @@ BurnScan | Intelligent Skin Analysis
     }
 }
 
-/* 2. Ring berputar */
-
 @keyframes bsOrbitRotate {
     from {
         transform: rotate(0deg);
@@ -378,8 +420,6 @@ BurnScan | Intelligent Skin Analysis
         transform: rotate(360deg);
     }
 }
-
-/* 3. Denyutan cahaya */
 
 @keyframes bsPulse {
     0% {
@@ -392,8 +432,6 @@ BurnScan | Intelligent Skin Analysis
         opacity: 0;
     }
 }
-
-/* 4. Glow pada medical icon */
 
 @keyframes bsIconGlow {
     0%, 100% {
@@ -413,8 +451,6 @@ BurnScan | Intelligent Skin Analysis
     }
 }
 
-/* 5. Ring bernapas */
-
 @keyframes bsRingBreathe {
     0%, 100% {
         opacity: 0.35;
@@ -426,8 +462,6 @@ BurnScan | Intelligent Skin Analysis
         transform: scale(1.04);
     }
 }
-
-/* 6. Scroll indicator */
 
 @keyframes bsCueFloat {
     0%, 100% {
@@ -495,7 +529,9 @@ BurnScan | Intelligent Skin Analysis
 
     transition:
         border-color 0.3s,
-        box-shadow 0.3s;
+        box-shadow 0.3s,
+        opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .bs-step:hover {
@@ -570,8 +606,6 @@ BurnScan | Intelligent Skin Analysis
     gap: 65px;
     align-items: center;
 }
-
-/* Medical visual in technology section */
 
 .bs-tech-visual {
     position: relative;
@@ -704,6 +738,19 @@ BurnScan | Intelligent Skin Analysis
 ========================================= */
 
 @media (max-width: 900px) {
+    .bs-hero-split {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+
+    .bs-hero-left {
+        align-items: center;
+    }
+
+    .bs-hero-actions {
+        justify-content: center;
+    }
+
     .bs-steps,
     .bs-tech-layout {
         grid-template-columns: 1fr;
@@ -805,6 +852,11 @@ BurnScan | Intelligent Skin Analysis
         transition: none !important;
     }
 
+    [data-reveal] {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
     .bs-parallax-layer {
         will-change: auto;
     }
@@ -818,53 +870,74 @@ BurnScan | Intelligent Skin Analysis
 <div class="bs-parallax">
 
     <!-- ===================================
-         SCENE 1 - IMMERSIVE HERO
+         BAGIAN 1 - HERO UTAMA
     ==================================== -->
 
     <section class="bs-hero">
 
         <div class="bs-wrap bs-hero-inner">
 
-            <span class="bs-eyebrow">
-                BURNSCAN / INTELLIGENT SKIN ANALYSIS
-            </span>
+            <div class="bs-hero-split">
 
-            <h1>
-                EVERY IMAGE<br>
-                HAS A <span>STORY.</span>
-            </h1>
+                <!-- Kolom Kiri: Teks & Tombol (Scroll Reveal) -->
+                <div class="bs-hero-left">
 
-            <p class="bs-hero-description">
-                BurnScan adalah prototipe klasifikasi
-                gambar kulit dan luka bakar
-                menggunakan teknologi CNN,
-                dilengkapi analisis HSV dan
-                edukasi pertolongan pertama.
-            </p>
+                    <span class="bs-eyebrow" data-reveal style="--reveal-delay: 0ms;">
+                        BURNSCAN / ANALISIS KULIT CERDAS
+                    </span>
 
-            <div class="bs-hero-actions">
+                    <h1 data-reveal style="--reveal-delay: 160ms;">
+                        SETIAP CITRA<br>
+                        PUNYA <span>CERITA.</span>
+                    </h1>
 
-                <a
-                    class="bs-pill"
-                    href="{{ url_for('deteksi') }}"
-                >
-                    Mulai Deteksi ↗
-                </a>
+                    <p class="bs-hero-description" data-reveal style="--reveal-delay: 320ms;">
+                        BurnScan adalah prototipe klasifikasi
+                        gambar kulit dan luka bakar
+                        menggunakan model CNN (MobileNetV2)
+                        dan praproses OpenCV, dilengkapi
+                        edukasi pertolongan pertama.
+                    </p>
 
-                <a href="#how-it-works">
-                    Jelajahi Cara Kerja ↓
-                </a>
+                    <div class="bs-hero-actions" data-reveal style="--reveal-delay: 480ms;">
+
+                        <a
+                            class="bs-pill"
+                            href="{{ url_for('deteksi') }}"
+                        >
+                            Mulai Deteksi ↗
+                        </a>
+
+                        <a href="#how-it-works">
+                            Jelajahi Cara Kerja ↓
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <!-- Kolom Kanan: Gambar Pratinjau -->
+                <div class="bs-hero-right">
+
+                    <div class="bs-hero-preview" data-reveal style="--reveal-delay: 240ms;">
+                        <img
+                            src="{{ url_for('static', filename='img/burnScan.jpg') }}"
+                            alt="Pratinjau Simulasi Analisis BurnScan"
+                        >
+                    </div>
+
+                </div>
 
             </div>
 
 
             <!-- =================================
-                 ANIMATED MEDICAL SCAN
+                 ANIMASI PEMINDAIAN MEDIS
             ================================== -->
 
             <div class="bs-orb-stage">
 
-                <!-- Outer orbit -->
+                <!-- Orbit luar -->
 
                 <div
                     class="bs-parallax-layer"
@@ -875,7 +948,7 @@ BurnScan | Intelligent Skin Analysis
                 </div>
 
 
-                <!-- Inner orbit -->
+                <!-- Orbit dalam -->
 
                 <div
                     class="bs-parallax-layer"
@@ -886,7 +959,7 @@ BurnScan | Intelligent Skin Analysis
                 </div>
 
 
-                <!-- Medical scan object -->
+                <!-- Objek pemindaian medis -->
 
                 <div
                     class="bs-parallax-layer"
@@ -898,7 +971,7 @@ BurnScan | Intelligent Skin Analysis
 
                         <div class="bs-orb-medical">
 
-                            <!-- Medical scan icon -->
+                            <!-- Ikon pemindaian medis -->
 
                             <svg
                                 class="bs-medical-icon"
@@ -908,7 +981,7 @@ BurnScan | Intelligent Skin Analysis
                                 aria-hidden="true"
                             >
 
-                                <!-- Top left -->
+                                <!-- Kiri atas -->
 
                                 <path
                                     d="M20 44V27C20 23 23 20 27 20H44"
@@ -917,7 +990,7 @@ BurnScan | Intelligent Skin Analysis
                                     stroke-linecap="round"
                                 />
 
-                                <!-- Top right -->
+                                <!-- Kanan atas -->
 
                                 <path
                                     d="M76 20H93C97 20 100 23 100 27V44"
@@ -926,7 +999,7 @@ BurnScan | Intelligent Skin Analysis
                                     stroke-linecap="round"
                                 />
 
-                                <!-- Bottom right -->
+                                <!-- Kanan bawah -->
 
                                 <path
                                     d="M100 76V93C100 97 97 100 93 100H76"
@@ -935,7 +1008,7 @@ BurnScan | Intelligent Skin Analysis
                                     stroke-linecap="round"
                                 />
 
-                                <!-- Bottom left -->
+                                <!-- Kiri bawah -->
 
                                 <path
                                     d="M44 100H27C23 100 20 97 20 93V76"
@@ -944,7 +1017,7 @@ BurnScan | Intelligent Skin Analysis
                                     stroke-linecap="round"
                                 />
 
-                                <!-- Medical plus -->
+                                <!-- Tanda plus medis -->
 
                                 <path
                                     d="M52 39H68V52H81V68H68V81H52V68H39V52H52V39Z"
@@ -953,11 +1026,11 @@ BurnScan | Intelligent Skin Analysis
 
                             </svg>
 
-                            <!-- Pulse wave 1 -->
+                            <!-- Gelombang denyut 1 -->
 
                             <div class="bs-medical-pulse"></div>
 
-                            <!-- Pulse wave 2 -->
+                            <!-- Gelombang denyut 2 -->
 
                             <div class="bs-medical-pulse second"></div>
 
@@ -971,7 +1044,7 @@ BurnScan | Intelligent Skin Analysis
 
 
             <span class="bs-scroll-cue">
-                SCROLL TO EXPLORE ↓
+                GULIR KE BAWAH ↓
             </span>
 
         </div>
@@ -980,7 +1053,7 @@ BurnScan | Intelligent Skin Analysis
 
 
     <!-- ===================================
-         SCENE 2 - HOW IT WORKS
+         BAGIAN 2 - CARA KERJA
     ==================================== -->
 
     <section
@@ -990,15 +1063,15 @@ BurnScan | Intelligent Skin Analysis
 
         <div class="bs-wrap">
 
-            <div class="bs-section-head">
+            <div class="bs-section-head" data-reveal>
 
                 <span class="bs-eyebrow">
-                    01 / HOW IT WORKS
+                    01 / CARA KERJA
                 </span>
 
                 <h2>
-                    THREE STEPS.<br>
-                    ONE CLEAR FLOW.
+                    TIGA LANGKAH.<br>
+                    SATU ALUR JELAS.
                 </h2>
 
                 <p>
@@ -1013,9 +1086,9 @@ BurnScan | Intelligent Skin Analysis
 
             <div class="bs-steps">
 
-                <!-- Step 1 -->
+                <!-- Langkah 1 -->
 
-                <article class="bs-step">
+                <article class="bs-step" data-reveal style="--reveal-delay: 0ms;">
 
                     <span class="bs-step-number">
                         01 / INPUT
@@ -1034,12 +1107,12 @@ BurnScan | Intelligent Skin Analysis
                 </article>
 
 
-                <!-- Step 2 -->
+                <!-- Langkah 2 -->
 
-                <article class="bs-step">
+                <article class="bs-step" data-reveal style="--reveal-delay: 140ms;">
 
                     <span class="bs-step-number">
-                        02 / PROCESS
+                        02 / PROSES
                     </span>
 
                     <div class="bs-step-icon">◎</div>
@@ -1055,12 +1128,12 @@ BurnScan | Intelligent Skin Analysis
                 </article>
 
 
-                <!-- Step 3 -->
+                <!-- Langkah 3 -->
 
-                <article class="bs-step">
+                <article class="bs-step" data-reveal style="--reveal-delay: 280ms;">
 
                     <span class="bs-step-number">
-                        03 / OUTPUT
+                        03 / HASIL
                     </span>
 
                     <div class="bs-step-icon">✳</div>
@@ -1068,9 +1141,9 @@ BurnScan | Intelligent Skin Analysis
                     <h3>Pahami Hasil</h3>
 
                     <p>
-                        Lihat prediksi kategori,
-                        informasi HSV, dan
-                        panduan edukasi.
+                        Lihat prediksi tingkat luka
+                        dan panduan edukasi
+                        pertolongan pertama.
                     </p>
 
                 </article>
@@ -1083,28 +1156,29 @@ BurnScan | Intelligent Skin Analysis
 
 
     <!-- ===================================
-         SCENE 3 - TECHNOLOGY
+         BAGIAN 3 - TEKNOLOGI
     ==================================== -->
 
     <section class="bs-section bs-tech-section">
 
         <div class="bs-wrap">
 
-            <div class="bs-section-head">
+            <div class="bs-section-head" data-reveal>
 
                 <span class="bs-eyebrow">
-                    02 / BEHIND THE TECHNOLOGY
+                    02 / DI BALIK TEKNOLOGI
                 </span>
 
                 <h2>
-                    THE SCIENCE<br>
-                    BEHIND THE IMAGE.
+                    SAINS DI BALIK<br>
+                    SEBUAH CITRA.
                 </h2>
 
                 <p>
-                    Teknologi klasifikasi gambar
-                    dan pengolahan informasi warna
-                    dalam satu prototipe.
+                    Teknologi klasifikasi citra
+                    berbasis deep learning dan
+                    praproses citra dalam satu
+                    prototipe.
                 </p>
 
             </div>
@@ -1112,9 +1186,9 @@ BurnScan | Intelligent Skin Analysis
 
             <div class="bs-tech-layout">
 
-                <!-- Technology visual -->
+                <!-- Visual teknologi -->
 
-                <div class="bs-tech-visual">
+                <div class="bs-tech-visual" data-reveal style="--reveal-delay: 100ms;">
 
                     <div class="bs-parallax-layer"
                          data-parallax="0.10"
@@ -1169,37 +1243,37 @@ BurnScan | Intelligent Skin Analysis
 
 
                     <div class="bs-tech-floating first">
-                        CNN / CLASSIFICATION
+                        MOBILENETV2 / CNN
                     </div>
 
                     <div class="bs-tech-floating second">
-                        HSV / COLOR INFORMATION
+                        OPENCV / PRAPROSES CITRA
                     </div>
 
                 </div>
 
 
-                <!-- Technology description -->
+                <!-- Deskripsi teknologi -->
 
-                <div class="bs-tech-copy">
+                <div class="bs-tech-copy" data-reveal style="--reveal-delay: 220ms;">
 
                     <h3>
-                        Technology that helps
-                        you explore.
+                        Teknologi yang membantu
+                        anda mengeksplorasi.
                     </h3>
 
                     <p>
                         Convolutional Neural Network
-                        digunakan untuk menghasilkan
-                        prediksi kategori gambar
-                        berdasarkan model yang telah
-                        dilatih.
+                        (MobileNetV2) digunakan untuk
+                        mengklasifikasikan citra ke dalam
+                        kategori luka bakar dan objek
+                        berdasarkan model yang telah dilatih.
                     </p>
 
                     <p>
-                        HSV memberikan informasi
-                        mengenai rona, saturasi,
-                        dan tingkat kecerahan citra.
+                        OpenCV melakukan praproses
+                        citra agar input siap dianalisis
+                        secara konsisten oleh model.
                     </p>
 
                     <p>
@@ -1225,20 +1299,20 @@ BurnScan | Intelligent Skin Analysis
 
 
     <!-- ===================================
-         SCENE 4 - FINAL CTA
+         BAGIAN 4 - AJAKAN AKHIR
     ==================================== -->
 
     <section class="bs-final">
 
-        <div class="bs-wrap">
+        <div class="bs-wrap" data-reveal>
 
             <span class="bs-eyebrow">
-                BURNSCAN / START EXPLORING
+                BURNSCAN / MULAI MENCOBA
             </span>
 
             <h2>
-                START WITH<br>
-                <span>ONE IMAGE.</span>
+                MULAI DARI<br>
+                <span>SATU CITRA.</span>
             </h2>
 
             <p>
@@ -1266,10 +1340,49 @@ BurnScan | Intelligent Skin Analysis
 {% block extra_js %}
 <script>
 /* =========================================
-   BURNSCAN PARALLAX SCRIPT
+   BURNSCAN SCROLL REVEAL & PARALLAX SCRIPT
 ========================================= */
 
 (() => {
+
+    const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    );
+
+    /* =====================================
+       SCROLL REVEAL (INTERSECTION OBSERVER)
+    ===================================== */
+
+    const revealItems = [
+        ...document.querySelectorAll(".bs-parallax [data-reveal]")
+    ];
+
+    if (revealItems.length) {
+        if (reducedMotion.matches || !("IntersectionObserver" in window)) {
+            revealItems.forEach((el) => el.classList.add("is-visible"));
+        } else {
+            const observer = new IntersectionObserver(
+                (entries, obs) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add("is-visible");
+                            obs.unobserve(entry.target);
+                        }
+                    }
+                },
+                {
+                    threshold: 0.35,
+                    rootMargin: "0px 0px -120px 0px"
+                }
+            );
+
+            revealItems.forEach((el) => observer.observe(el));
+        }
+    }
+
+    /* =====================================
+       PARALLAX UPDATE
+    ===================================== */
 
     const items = [
         ...document.querySelectorAll(
@@ -1277,17 +1390,9 @@ BurnScan | Intelligent Skin Analysis
         )
     ];
 
-    const reducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-    );
-
     if (!items.length) return;
 
     let ticking = false;
-
-    /* =====================================
-       PARALLAX UPDATE
-    ===================================== */
 
     function updateParallax() {
 
@@ -1338,10 +1443,6 @@ BurnScan | Intelligent Skin Analysis
 
     }
 
-    /* =====================================
-       PERFORMANCE OPTIMIZATION
-    ===================================== */
-
     function requestUpdate() {
 
         if (ticking || reducedMotion.matches) {
@@ -1353,10 +1454,6 @@ BurnScan | Intelligent Skin Analysis
         requestAnimationFrame(updateParallax);
 
     }
-
-    /* =====================================
-       EVENTS
-    ===================================== */
 
     window.addEventListener(
         "scroll",
@@ -1377,6 +1474,10 @@ BurnScan | Intelligent Skin Analysis
 
                 items.forEach((element) => {
                     element.style.transform = "";
+                });
+
+                revealItems.forEach((el) => {
+                    el.classList.add("is-visible");
                 });
 
             } else {
