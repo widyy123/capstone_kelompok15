@@ -130,25 +130,22 @@
       </span>
 
       <h2 class="display-heading">
-        FIVE CATEGORIES.<br>
+                THREE CATEGORIES.<br>
         <span>ONE MODEL.</span>
       </h2>
 
       <p style="color:#d4e5d2">
-        Lima kategori keluaran yang digunakan
+                Tiga kategori keluaran yang digunakan
         pada prototipe klasifikasi BurnScan.
       </p>
     </div>
 
     <div class="numbered-list dark-list">
 
-      {% for number, title, desc in [
-        ("01", "Normal", "Kulit Normal"),
-        ("02", "Level 1", "Ringan"),
-        ("03", "Level 2", "Sedang"),
-        ("04", "Level 3", "Berat"),
-        ("05", "Objek Tidak Dikenali",
-         "Kategori prediksi objek non-kulit")
+            {% for number, title, desc in [
+        ("01", "Level 1", "Ringan"),
+        ("02", "Level 2", "Sedang"),
+        ("03", "Level 3", "Berat")
       ] %}
 
       <div class="numbered-row reveal">

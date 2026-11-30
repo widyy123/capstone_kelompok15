@@ -167,10 +167,27 @@ h4 {
     background .25s ease,
     box-shadow .25s ease;
 }
+.bsd-button[hidden] {
+    display: none;
+}
 
 .button:hover,
 .site-nav-cta:hover {
   transform: translateY(-3px);
+}
+
+
+.hero-doctor {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.hero-doctor img {
+    width: 100%;
+    max-width: 380px;
+    height: auto;
+    object-fit: contain;
 }
 
 .button-lime,
@@ -1082,3 +1099,4 @@ h4 {
   .site-nav-cta { transition: none; }
   .hero-signal::before { animation: none; }
 }
+

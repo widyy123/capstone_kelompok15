@@ -38,9 +38,7 @@ MAX_FILE_SIZE = 5 * 1024 * 1024
 EXPECTED_CLASSES = [
     "Level_1",
     "Level_2",
-    "Level_3",
-    "Normal",
-    "objek_tidak_dikenali"
+    "Level_3"
 ]
 
 ALLOWED_FORMATS = {
@@ -175,7 +173,7 @@ def load_burnscan_model():
 
     if output_shape[-1] != len(labels):
         raise RuntimeError(
-            "Output model bukan lima kelas. "
+            "Output model bukan tiga kelas. "
             f"Output ditemukan: {output_shape}."
         )
 
@@ -320,9 +318,7 @@ def analyze_hsv(image):
 LABELS = {
     "Level_1": "Luka Bakar Ringan",
     "Level_2": "Luka Bakar Sedang",
-    "Level_3": "Luka Bakar Berat",
-    "Normal": "Kulit Normal",
-    "objek_tidak_dikenali": "Objek Tidak Dikenali"
+    "Level_3": "Luka Bakar Berat"
 }
 
 
@@ -354,19 +350,6 @@ EDUKASI = {
         "dengan penutup bersih dan kering. "
         "Hindari pendinginan luas yang dapat "
         "menyebabkan hipotermia."
-    ),
-
-    "Normal": (
-        "Model memprediksi Kulit Normal. "
-        "Hasil ini bukan jaminan tidak adanya "
-        "gangguan kulit. Periksakan diri jika "
-        "terdapat keluhan atau luka."
-    ),
-
-    "objek_tidak_dikenali": (
-        "Gambar diprediksi sebagai objek yang "
-        "tidak dikenali. Gunakan gambar kulit "
-        "yang jelas dan coba kembali."
     )
 }
 
@@ -390,9 +373,9 @@ def predict_image(image):
         dtype=np.float32
     )
 
-    if len(probabilities) != 5:
+    if len(probabilities) != len(class_names):
         raise RuntimeError(
-            "Model tidak menghasilkan lima probabilitas."
+            "Model tidak menghasilkan tiga probabilitas."
         )
 
     if not np.all(np.isfinite(probabilities)):

@@ -26,14 +26,12 @@ FINE_TUNE_LAYERS = 80
 # Tambahan bobot Level 2
 LEVEL2_EXTRA_WEIGHT = 1.5
 
-# DAFTAR 5 KELAS
+# DAFTAR 3 KELAS
 # Harus sama persis dengan nama folder dataset
 CLASS_NAMES = [
     "Level_1",
     "Level_2",
-    "Level_3",
-    "Normal",
-    "objek_tidak_dikenali"
+    "Level_3"
 ]
 
 ALLOWED_EXTENSIONS = {
@@ -48,7 +46,7 @@ tf.keras.utils.set_random_seed(42)
 # ===================================
 
 print("\n" + "=" * 50)
-print("PEMERIKSAAN DATASET BURNSCAN 5 KELAS")
+print("PEMERIKSAAN DATASET BURNSCAN 3 KELAS")
 print("=" * 50)
 
 train_counts = []
@@ -370,7 +368,7 @@ history_fine = model.fit(
 # ===================================
 
 print("\n" + "=" * 50)
-print("EVALUASI MODEL CNN 5 KELAS")
+print("EVALUASI MODEL CNN 3 KELAS")
 print("=" * 50)
 
 test_loss, test_accuracy = model.evaluate(
