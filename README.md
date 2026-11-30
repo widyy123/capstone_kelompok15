@@ -79,7 +79,7 @@ Kontribusi:
 
 ### 3. Pengembangan Frontend dan UI/UX Website
 
-**Algedian Syahtria Wangsa**
+**Algedian Syahtria Wangsa**(@Algedian14)
 
 Kontribusi:
 - Melakukan pengembangan dan pembaruan tampilan antarmuka website BurnScan.
@@ -89,16 +89,17 @@ Kontribusi:
 - Melakukan pemeliharaan dan penyesuaian kode frontend sesuai kebutuhan pengembangan sistem.
 - Mengelola perubahan kode menggunakan Git.
 - Melakukan Git Commit dan Git Push untuk mengunggah hasil pembaruan frontend ke repository GitHub.
-- Berkontribusi dalam pembaruan dokumentasi proyek melalui README.
-
-### 4. Kolaborasi Anggota Tim Lainnya
-
-Pengembangan tampilan website, penyesuaian UI/UX, pengumpulan dataset, pengujian sistem, serta pengembangan fitur pendukung lainnya dilakukan secara kolaboratif oleh anggota Capstone Project Kelompok 15.
+- Melakukan pembaruan dan penyesuaian tampilan antarmuka (UI) pada halaman utama BurnScan.
+- Memperbaiki tata letak dan komposisi elemen pada homepage agar lebih rapi dan konsisten.
+- Melakukan penyesuaian desain visual untuk meningkatkan kenyamanan dan pengalaman pengguna.
+- Menyesuaikan tampilan halaman agar lebih responsif pada berbagai ukuran perangkat.
+- Melakukan pengujian tampilan setelah perubahan untuk memastikan halaman tetap berjalan dengan baik.
+- Membuat banner untuk kebutuhan identitas dan publikasi proyek BurnScan.
+- Membuat poster sebagai media informasi dan pengenalan proyek.
+- Membuat slide presentasi (PPT) untuk kebutuhan pemaparan dan presentasi proyek.
 
 ## Hasil Evaluasi Model
-
 Berdasarkan pengujian yang telah dilakukan pada pengembangan model CNN lima kelas:
-
 - Arsitektur model: MobileNetV2.
 - Jumlah kategori: 5 kelas.
 - Jumlah data pengujian: 297 gambar.
