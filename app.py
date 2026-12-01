@@ -12,7 +12,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from werkzeug.exceptions import RequestEntityTooLarge
 
 # ============================================
-# 1. KONFIGURASI BURNSCAN
+# 1. KONFIGURASI BURNSCAN (3 KELAS)
 # ============================================
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -26,14 +26,10 @@ IMAGE_SIZE = (224, 224)
 MAX_FILE_SIZE = 5 * 1024 * 1024
 LOW_CONF_THRESHOLD = 85.0
 
-# Output mentah model mengikuti struktur dataset/labels.json (5 kelas),
-# sedangkan tampilan UI/UX & edukasi difokuskan pada 3 tingkat luka bakar.
 EXPECTED_CLASSES = [
     "Level_1",
     "Level_2",
     "Level_3",
-    "Normal",
-    "objek_tidak_dikenali",
 ]
 
 BURN_UI_CLASSES = ["Level_1", "Level_2", "Level_3"]
@@ -269,20 +265,18 @@ def preprocess_image(image):
 
 
 # ============================================
-# 6. LABEL HASIL (5 KELAS MODEL / 3 TINGKAT LUKA BAKAR)
+# 6. LABEL HASIL (3 TINGKAT LUKA BAKAR)
 # ============================================
 
 LABELS = {
     "Level_1": "Luka Bakar Ringan (Level 1)",
     "Level_2": "Luka Bakar Sedang (Level 2)",
     "Level_3": "Luka Bakar Berat (Level 3)",
-    "Normal": "Bukan Luka Bakar / Kulit Normal",
-    "objek_tidak_dikenali": "Silakan Ambil Ulang Foto Kulit",
 }
 
 
 # ============================================
-# 7. EDUKASI (3 TINGKAT LUKA BAKAR & NON-LUKA BAKAR)
+# 7. EDUKASI (3 TINGKAT LUKA BAKAR)
 # ============================================
 
 EDUKASI = {
@@ -313,14 +307,6 @@ EDUKASI = {
         "4. Lindungi area luka secara longgar dengan kain atau kasa bersih dan kering. "
         "5. Jaga korban tetap tenang, pantau kesadaran dan pernapasannya, serta hindari memberi makan atau minum bila kondisi gawat atau berisiko tindakan medis."
     ),
-    "Normal": (
-        "Citra tidak terdeteksi sebagai luka bakar Level 1, Level 2, maupun Level 3. "
-        "Silakan ambil ulang foto yang berupa area kulit luka bakar dengan pencahayaan terang dan jelas."
-    ),
-    "objek_tidak_dikenali": (
-        "Silakan ambil ulang foto yang berupa kulit. "
-        "Arahkan kamera langsung ke area kulit luka bakar dengan pencahayaan terang dan merata serta pastikan foto tidak buram."
-    ),
 }
 
 
@@ -350,7 +336,6 @@ def predict_image(image):
         for i, name in enumerate(class_names)
     }
 
-    # Distribusi yang ditampilkan di UI/PDF difokuskan pada 3 tingkat luka bakar
     burn_predictions = [
         {
             "kelas": name,
@@ -373,14 +358,11 @@ def evaluate_ui_status(cnn_result):
     kelas = cnn_result["kelas"]
     confidence = cnn_result["confidence"]
 
-    is_non_burn = kelas not in BURN_UI_CLASSES
     is_low_conf = confidence < LOW_CONF_THRESHOLD
-    needs_retake = is_non_burn or is_low_conf
+    needs_retake = is_low_conf
 
     warning_msg = None
-    if is_non_burn:
-        warning_msg = "Silakan ambil ulang foto area kulit luka bakar dengan pencahayaan jelas."
-    elif is_low_conf:
+    if is_low_conf:
         warning_msg = (
             f"Keyakinan prediksi {confidence:.2f}% (< {LOW_CONF_THRESHOLD:.0f}%). "
             "Silakan ambil ulang foto area kulit dengan pencahayaan yang lebih jelas."

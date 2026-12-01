@@ -4,10 +4,10 @@ import shutil
 
 import numpy as np
 import tensorflow as tf
-from tensorflow.keras import layers, models
+from tensorflow.keras import layers, models, regularizers
 
 # ===================================
-# KONFIGURASI
+# KONFIGURASI (SEIMBANG 3 KELAS)
 # ===================================
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -18,15 +18,13 @@ MODEL_DIR = BASE_DIR / "model"
 IMAGE_SIZE = (224, 224)
 BATCH_SIZE = 32
 
-EPOCHS_HEAD = 12
-EPOCHS_FINE = 25
-FINE_TUNE_LAYERS = 80
+EPOCHS_HEAD = 15
+EPOCHS_FINE = 40
+FINE_TUNE_LAYERS = 95
 
-# Atur ke 1.0 agar Level_2 tidak terlalu ditarik saat Level_3 ambigu
-LEVEL2_EXTRA_WEIGHT = 1.0
+# Seimbang agar Level_2 naik tanpa menarik prediksi Level_3
+LEVEL2_EXTRA_WEIGHT = 1.05
 
-# DAFTAR 3 KELAS
-# Harus sama persis dengan nama folder dataset
 CLASS_NAMES = [
     "Level_1",
     "Level_2",
@@ -51,13 +49,10 @@ print("=" * 50)
 train_counts = []
 
 for split in ["train", "val", "test"]:
-
     split_dir = DATASET_DIR / split
 
     if not split_dir.is_dir():
-        raise FileNotFoundError(
-            f"Folder tidak ditemukan: {split_dir}"
-        )
+        raise FileNotFoundError(f"Folder tidak ditemukan: {split_dir}")
 
     actual_classes = sorted(
         folder.name
@@ -75,19 +70,15 @@ for split in ["train", "val", "test"]:
     print(f"\nDATASET {split.upper()}")
 
     for name in CLASS_NAMES:
-
         class_dir = split_dir / name
 
         images = [
             p for p in class_dir.iterdir()
-            if p.is_file()
-            and p.suffix.lower() in ALLOWED_EXTENSIONS
+            if p.is_file() and p.suffix.lower() in ALLOWED_EXTENSIONS
         ]
 
         if not images:
-            raise ValueError(
-                f"Tidak ada gambar pada: {class_dir}"
-            )
+            raise ValueError(f"Tidak ada gambar pada: {class_dir}")
 
         print(f"  {name}: {len(images)} gambar")
 
@@ -96,7 +87,7 @@ for split in ["train", "val", "test"]:
 
 
 # ===================================
-# CADANGKAN MODEL LAMA
+# CADANGKAN MODEL SEBELUMNYA
 # ===================================
 
 MODEL_DIR.mkdir(exist_ok=True)
@@ -105,19 +96,11 @@ old_model = MODEL_DIR / "burn_cnn.keras"
 old_labels = MODEL_DIR / "labels.json"
 
 if old_model.exists():
-
     backup_dir = BASE_DIR / "model_lama"
     backup_dir.mkdir(exist_ok=True)
-
-    backup_model = backup_dir / "burn_cnn.keras"
-    backup_labels = backup_dir / "labels.json"
-
-    if not backup_model.exists():
-        shutil.copy2(old_model, backup_model)
-        print("\nModel lama berhasil dicadangkan.")
-
-    if old_labels.exists() and not backup_labels.exists():
-        shutil.copy2(old_labels, backup_labels)
+    shutil.copy2(old_model, backup_dir / "burn_cnn_prev.keras")
+    if old_labels.exists():
+        shutil.copy2(old_labels, backup_dir / "labels_prev.json")
 
 
 # ===================================
@@ -125,7 +108,6 @@ if old_model.exists():
 # ===================================
 
 def load_dataset(folder, shuffle=False):
-
     return tf.keras.utils.image_dataset_from_directory(
         folder,
         labels="inferred",
@@ -139,39 +121,26 @@ def load_dataset(folder, shuffle=False):
 
 
 def normalize_rgb(images, labels):
-
     images = tf.cast(images, tf.float32) / 255.0
-
     return images, labels
 
 
 def prepare_dataset(dataset):
-
     dataset = dataset.map(
         normalize_rgb,
         num_parallel_calls=tf.data.AUTOTUNE
     )
-
     return dataset.prefetch(tf.data.AUTOTUNE)
 
 
 print("\nMembaca dataset training...")
-train_raw = load_dataset(
-    DATASET_DIR / "train",
-    shuffle=True
-)
+train_raw = load_dataset(DATASET_DIR / "train", shuffle=True)
 
 print("\nMembaca dataset validasi...")
-val_raw = load_dataset(
-    DATASET_DIR / "val",
-    shuffle=False
-)
+val_raw = load_dataset(DATASET_DIR / "val", shuffle=False)
 
 print("\nMembaca dataset pengujian...")
-test_raw = load_dataset(
-    DATASET_DIR / "test",
-    shuffle=False
-)
+test_raw = load_dataset(DATASET_DIR / "test", shuffle=False)
 
 train_data = prepare_dataset(train_raw)
 val_data = prepare_dataset(val_raw)
@@ -182,17 +151,11 @@ test_data = prepare_dataset(test_raw)
 # BOBOT KELAS
 # ===================================
 
-counts = np.array(
-    train_counts,
-    dtype=np.float32
-)
-
+counts = np.array(train_counts, dtype=np.float32)
 total = counts.sum()
 
 class_weight = {
-    i: float(
-        total / (len(CLASS_NAMES) * counts[i])
-    )
+    i: float(total / (len(CLASS_NAMES) * counts[i]))
     for i in range(len(CLASS_NAMES))
 }
 
@@ -200,7 +163,6 @@ level2_index = CLASS_NAMES.index("Level_2")
 class_weight[level2_index] *= LEVEL2_EXTRA_WEIGHT
 
 print("\nBobot kelas:")
-
 for i, name in enumerate(CLASS_NAMES):
     print(f"  {name}: {class_weight[i]:.3f}")
 
@@ -212,11 +174,7 @@ for i, name in enumerate(CLASS_NAMES):
 print("\nMembangun arsitektur CNN BurnScan...")
 
 base = tf.keras.applications.MobileNetV2(
-    input_shape=(
-        IMAGE_SIZE[0],
-        IMAGE_SIZE[1],
-        3
-    ),
+    input_shape=(IMAGE_SIZE[0], IMAGE_SIZE[1], 3),
     include_top=False,
     weights="imagenet"
 )
@@ -225,36 +183,26 @@ base.trainable = False
 
 augment = models.Sequential([
     layers.RandomFlip("horizontal_and_vertical"),
-    layers.RandomRotation(0.15),
-    layers.RandomZoom(0.2),
+    layers.RandomRotation(0.18),
+    layers.RandomZoom(0.15),
     layers.RandomTranslation(0.1, 0.1),
-    layers.RandomBrightness(
-        0.25,
-        value_range=(0.0, 1.0)
-    ),
-    layers.RandomContrast(0.25),
+    layers.RandomBrightness(0.12, value_range=(0.0, 1.0)),
+    layers.RandomContrast(0.12),
 ], name="augmentasi")
 
-inputs = layers.Input(
-    shape=(
-        IMAGE_SIZE[0],
-        IMAGE_SIZE[1],
-        3
-    )
-)
+inputs = layers.Input(shape=(IMAGE_SIZE[0], IMAGE_SIZE[1], 3))
 
 x = augment(inputs)
-
-x = layers.Rescaling(
-    scale=2.0,
-    offset=-1.0
-)(x)
-
+x = layers.Rescaling(scale=2.0, offset=-1.0)(x)
 x = base(x, training=False)
 
 x = layers.GlobalAveragePooling2D()(x)
-x = layers.Dropout(0.3)(x)
-x = layers.Dense(128, activation="relu")(x)
+x = layers.Dropout(0.35)(x)
+x = layers.Dense(
+    192,
+    activation="relu",
+    kernel_regularizer=regularizers.l2(1e-4)
+)(x)
 x = layers.Dropout(0.3)(x)
 
 outputs = layers.Dense(
@@ -262,10 +210,7 @@ outputs = layers.Dense(
     activation="softmax"
 )(x)
 
-model = models.Model(
-    inputs=inputs,
-    outputs=outputs
-)
+model = models.Model(inputs=inputs, outputs=outputs)
 
 
 # ===================================
@@ -273,28 +218,26 @@ model = models.Model(
 # ===================================
 
 def compile_model(learning_rate):
-
     model.compile(
-        optimizer=tf.keras.optimizers.Adam(
-            learning_rate=learning_rate
-        ),
+        optimizer=tf.keras.optimizers.Adam(learning_rate=learning_rate),
         loss="sparse_categorical_crossentropy",
         metrics=["accuracy"]
     )
 
 
-def make_callbacks():
-
+def make_callbacks(patience_es=12):
     return [
         tf.keras.callbacks.EarlyStopping(
-            monitor="val_loss",
-            patience=7,
-            restore_best_weights=True
+            monitor="val_accuracy",
+            mode="max",
+            patience=patience_es,
+            restore_best_weights=True,
+            verbose=1
         ),
         tf.keras.callbacks.ReduceLROnPlateau(
             monitor="val_loss",
             factor=0.5,
-            patience=3,
+            patience=4,
             min_lr=1e-7,
             verbose=1
         )
@@ -307,8 +250,6 @@ def make_callbacks():
 
 compile_model(1e-3)
 
-model.summary()
-
 print("\n" + "=" * 50)
 print("TAHAP 1: TRAINING KLASIFIKASI")
 print("=" * 50)
@@ -318,7 +259,7 @@ history_head = model.fit(
     validation_data=val_data,
     epochs=EPOCHS_HEAD,
     class_weight=class_weight,
-    callbacks=make_callbacks()
+    callbacks=make_callbacks(patience_es=8)
 )
 
 
@@ -336,10 +277,7 @@ for layer in base.layers[:-FINE_TUNE_LAYERS]:
     layer.trainable = False
 
 for layer in base.layers:
-    if isinstance(
-        layer,
-        tf.keras.layers.BatchNormalization
-    ):
+    if isinstance(layer, tf.keras.layers.BatchNormalization):
         layer.trainable = False
 
 compile_model(3e-5)
@@ -349,7 +287,7 @@ history_fine = model.fit(
     validation_data=val_data,
     epochs=EPOCHS_FINE,
     class_weight=class_weight,
-    callbacks=make_callbacks()
+    callbacks=make_callbacks(patience_es=12)
 )
 
 
@@ -361,51 +299,23 @@ print("\n" + "=" * 50)
 print("EVALUASI MODEL CNN 3 KELAS")
 print("=" * 50)
 
-test_loss, test_accuracy = model.evaluate(
-    test_data,
-    verbose=1
-)
+test_loss, test_accuracy = model.evaluate(test_data, verbose=1)
 
 print("\nTest Loss:", round(test_loss, 4))
-print(
-    "Test Accuracy:",
-    round(test_accuracy * 100, 2),
-    "%"
-)
+print("Test Accuracy:", round(test_accuracy * 100, 2), "%")
 
 y_true = []
 y_pred = []
 y_conf = []
 
 for images, labels in test_data:
+    probabilities = model.predict(images, verbose=0)
 
-    probabilities = model.predict(
-        images,
-        verbose=0
-    )
+    y_true.extend(labels.numpy().tolist())
+    y_pred.extend(np.argmax(probabilities, axis=1).tolist())
+    y_conf.extend((np.max(probabilities, axis=1) * 100.0).tolist())
 
-    y_true.extend(
-        labels.numpy().tolist()
-    )
-
-    y_pred.extend(
-        np.argmax(
-            probabilities,
-            axis=1
-        ).tolist()
-    )
-
-    y_conf.extend(
-        (np.max(probabilities, axis=1) * 100.0).tolist()
-    )
-
-matrix = np.zeros(
-    (
-        len(CLASS_NAMES),
-        len(CLASS_NAMES)
-    ),
-    dtype=int
-)
+matrix = np.zeros((len(CLASS_NAMES), len(CLASS_NAMES)), dtype=int)
 
 for actual, predicted in zip(y_true, y_pred):
     matrix[actual][predicted] += 1
@@ -415,87 +325,30 @@ print("Urutan kelas:", CLASS_NAMES)
 print(matrix)
 
 print("\nAkurasi per kelas:")
-
 for i, name in enumerate(CLASS_NAMES):
-
     total_kelas = matrix[i].sum()
     benar = matrix[i][i]
-
-    persen = (
-        benar / total_kelas * 100
-        if total_kelas
-        else 0
-    )
-
-    print(
-        f"  {name}: "
-        f"{persen:.1f}% "
-        f"({benar}/{total_kelas})"
-    )
-
-
-# ===================================
-# GAMBAR SALAH PREDIKSI (FOKUS LEVEL 3 & OBJEK TIDAK DIKENALI)
-# ===================================
-
-for target_label in ["Level_3", "objek_tidak_dikenali", "Level_2"]:
-    target_idx = CLASS_NAMES.index(target_label)
-    print(f"\nGambar {target_label} yang salah diprediksi:")
-
-    ada_salah = False
-    for path, actual, predicted, conf in zip(
-        test_raw.file_paths,
-        y_true,
-        y_pred,
-        y_conf
-    ):
-        if actual == target_idx and predicted != target_idx:
-            ada_salah = True
-            print(
-                f"  {Path(path).name} "
-                f"-> {CLASS_NAMES[predicted]} ({conf:.2f}%)"
-            )
-
-    if not ada_salah:
-        print(f"  Tidak ada kesalahan {target_label}.")
+    persen = (benar / total_kelas * 100 if total_kelas else 0)
+    print(f"  {name}: {persen:.1f}% ({benar}/{total_kelas})")
 
 
 # ===================================
 # SIMPAN MODEL, LABEL, RIWAYAT
 # ===================================
 
-model.save(
-    MODEL_DIR / "burn_cnn.keras"
-)
+model.save(MODEL_DIR / "burn_cnn.keras")
 
-with open(
-    MODEL_DIR / "labels.json",
-    "w",
-    encoding="utf-8"
-) as file:
-
-    json.dump(
-        CLASS_NAMES,
-        file,
-        ensure_ascii=False,
-        indent=4
-    )
+with open(MODEL_DIR / "labels.json", "w", encoding="utf-8") as file:
+    json.dump(CLASS_NAMES, file, ensure_ascii=False, indent=4)
 
 history = {}
-
 for key in history_head.history:
-
     history[key] = (
         history_head.history[key]
         + history_fine.history.get(key, [])
     )
 
-with open(
-    MODEL_DIR / "training_history.json",
-    "w",
-    encoding="utf-8"
-) as file:
-
+with open(MODEL_DIR / "training_history.json", "w", encoding="utf-8") as file:
     json.dump(
         {
             key: [float(value) for value in values]
@@ -508,12 +361,5 @@ with open(
 print("\n" + "=" * 50)
 print("TRAINING CNN BURNSCAN SELESAI")
 print("=" * 50)
-
 print("Jumlah kelas:", len(CLASS_NAMES))
 print("Kategori:", CLASS_NAMES)
-
-print("\nModel tersimpan:")
-print(MODEL_DIR / "burn_cnn.keras")
-
-print("\nLabel tersimpan:")
-print(MODEL_DIR / "labels.json")
