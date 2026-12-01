@@ -1,0 +1,22 @@
+{
+    "dataset_counts": {
+        "train": {
+            "Level_1": 338,
+            "Level_2": 306,
+            "Level_3": 280
+        },
+        "val": {
+            "Level_1": 97,
+            "Level_2": 88,
+            "Level_3": 80
+        },
+        "test": {
+            "Level_1": 49,
+            "Level_2": 60,
+            "Level_3": 40
+        }
+    },
+    "invalid_images": [],
+    "duplicates": [],
+    "unsupported_images": []
+}

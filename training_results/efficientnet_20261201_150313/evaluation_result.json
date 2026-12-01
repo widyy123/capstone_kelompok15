@@ -1,0 +1,83 @@
+{
+    "architecture": "EfficientNetB0",
+    "selected_stage": "head",
+    "class_names": [
+        "Level_1",
+        "Level_2",
+        "Level_3"
+    ],
+    "image_size": [
+        224,
+        224
+    ],
+    "input_color": "RGB",
+    "input_range": "0-1",
+    "hsv_used": false,
+    "batch_size": 16,
+    "class_weight": {
+        "0": 1.0,
+        "1": 1.15,
+        "2": 1.2
+    },
+    "fine_tune_layers": 40,
+    "validation_accuracy": 0.7396226525306702,
+    "validation_loss": 0.780112624168396,
+    "test_accuracy": 0.7315436005592346,
+    "test_loss": 0.6983743906021118,
+    "balanced_accuracy": 0.7380952380952381,
+    "classification_report": {
+        "Level_1": {
+            "precision": 0.7142857142857143,
+            "recall": 0.7142857142857143,
+            "f1-score": 0.7142857142857143,
+            "support": 49.0
+        },
+        "Level_2": {
+            "precision": 0.6774193548387096,
+            "recall": 0.7,
+            "f1-score": 0.6885245901639344,
+            "support": 60.0
+        },
+        "Level_3": {
+            "precision": 0.8421052631578947,
+            "recall": 0.8,
+            "f1-score": 0.8205128205128205,
+            "support": 40.0
+        },
+        "accuracy": 0.7315436241610739,
+        "macro avg": {
+            "precision": 0.7446034440941062,
+            "recall": 0.7380952380952381,
+            "f1-score": 0.7411077083208232,
+            "support": 149.0
+        },
+        "weighted avg": {
+            "precision": 0.7337541732660293,
+            "recall": 0.7315436241610739,
+            "f1-score": 0.7324294512103952,
+            "support": 149.0
+        }
+    },
+    "confusion_matrix": [
+        [
+            35,
+            13,
+            1
+        ],
+        [
+            13,
+            42,
+            5
+        ],
+        [
+            1,
+            7,
+            32
+        ]
+    ],
+    "confidence_threshold": 0.85,
+    "accepted_predictions": 67,
+    "coverage": 0.44966442953020136,
+    "accepted_accuracy": 0.8955223880597015,
+    "target_accuracy": 0.85
+}

@@ -1,10 +1,12 @@
+
 <!DOCTYPE html>
 <html lang="id">
 
 <head>
     <meta charset="UTF-8">
+
     <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+          content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <meta name="theme-color" content="#10281F">
 
@@ -12,22 +14,27 @@
         {% block title %}BurnScan{% endblock %}
     </title>
 
-    <!-- FONT -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com"
+    <!-- GOOGLE FONTS -->
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
           crossorigin>
 
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap"
           rel="stylesheet">
 
     <!-- CSS UTAMA -->
+
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}?v=logo-medical-1">
 
     <style>
+
         /* ==========================================
-           BURNSCAN - FINAL NAVBAR & LOGO
-           Medical Scan Identity
+           BURNSCAN — GLOBAL DESIGN SYSTEM
         ========================================== */
 
         :root {
@@ -38,11 +45,61 @@
             --brand-cream: #F6F8F1;
         }
 
-        #burnscanHeader,
-        #burnscanHeader *,
-        #burnscanFooter,
-        #burnscanFooter * {
+        *, *::before, *::after {
             box-sizing: border-box;
+        }
+
+        html {
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            scroll-behavior: smooth;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: "DM Sans", sans-serif;
+            background: var(--brand-cream);
+        }
+
+        img,
+        video,
+        canvas {
+            max-width: 100%;
+        }
+
+        #main-content {
+            width: 100%;
+            min-width: 0;
+        }
+
+        button,
+        input,
+        textarea,
+        select {
+            font-family: inherit;
+        }
+
+        button,
+        a {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button {
+            touch-action: manipulation;
+        }
+
+        a:focus-visible,
+        button:focus-visible {
+            outline: 3px solid #83BC73;
+            outline-offset: 4px;
+        }
+
+        [hidden] {
+            display: none !important;
         }
 
         /* ==========================================
@@ -64,7 +121,7 @@
 
             background: var(--brand-dark) !important;
 
-            font-family: 'DM Sans', sans-serif !important;
+            font-family: "DM Sans", sans-serif !important;
         }
 
         #burnscanHeader .burnscan-navbar {
@@ -94,7 +151,6 @@
             align-items: center !important;
 
             gap: 11px !important;
-
             flex: 0 0 auto !important;
 
             visibility: visible !important;
@@ -105,7 +161,7 @@
 
             color: #FFFFFF !important;
 
-            font-family: 'Outfit', sans-serif !important;
+            font-family: "Outfit", sans-serif !important;
             font-size: 26px !important;
             font-weight: 800 !important;
 
@@ -115,8 +171,6 @@
             text-decoration: none !important;
             white-space: nowrap !important;
         }
-
-        /* Medical Scan Logo */
 
         .burnscan-medical-logo {
             position: relative;
@@ -139,26 +193,23 @@
 
         .burnscan-medical-logo svg {
             display: block;
+
             width: 100%;
             height: 100%;
 
             overflow: visible;
 
-            filter:
-                drop-shadow(
-                    0 0 8px rgba(185,242,139,0.18)
-                );
+            filter: drop-shadow(
+                0 0 8px rgba(185,242,139,0.18)
+            );
         }
-
-        /* Hover logo */
 
         .burnscan-brand:hover .burnscan-medical-logo {
             transform: rotate(-8deg) scale(1.07);
 
-            filter:
-                drop-shadow(
-                    0 0 10px rgba(185,242,139,0.3)
-                );
+            filter: drop-shadow(
+                0 0 10px rgba(185,242,139,0.3)
+            );
         }
 
         .burnscan-brand-text {
@@ -182,6 +233,7 @@
             gap: 6px !important;
 
             flex: 1 1 auto !important;
+            min-width: 0;
 
             visibility: visible !important;
             opacity: 1 !important;
@@ -204,10 +256,9 @@
             border-radius: 999px !important;
 
             background: transparent !important;
-
             color: #FFFFFF !important;
 
-            font-family: 'DM Sans', sans-serif !important;
+            font-family: "DM Sans", sans-serif !important;
             font-size: 14px !important;
             font-weight: 700 !important;
 
@@ -237,7 +288,6 @@
             justify-content: center !important;
 
             gap: 10px !important;
-
             flex: 0 0 auto !important;
 
             visibility: visible !important;
@@ -253,7 +303,7 @@
             background: var(--brand-lime) !important;
             color: var(--brand-dark) !important;
 
-            font-family: 'DM Sans', sans-serif !important;
+            font-family: "DM Sans", sans-serif !important;
             font-size: 14px !important;
             font-weight: 800 !important;
 
@@ -275,6 +325,10 @@
                 0 8px 25px rgba(185,242,139,0.16);
         }
 
+        #burnscanHeader .burnscan-mobile-cta {
+            display: none !important;
+        }
+
         /* ==========================================
            MOBILE HAMBURGER
         ========================================== */
@@ -290,6 +344,8 @@
 
             width: 45px !important;
             height: 45px !important;
+
+            flex: 0 0 45px !important;
 
             margin: 0 !important;
             padding: 0 !important;
@@ -318,28 +374,258 @@
         }
 
         /* ==========================================
-           MOBILE RESPONSIVE
+           FOOTER
+        ========================================== */
+
+        #burnscanFooter {
+            display: block;
+
+            width: 100%;
+
+            padding: 85px 0 28px;
+
+            background: var(--brand-dark);
+            color: #FFFFFF;
+
+            font-family: "DM Sans", sans-serif;
+        }
+
+        #burnscanFooter .burnscan-footer-inner {
+            width: min(1180px, calc(100% - 40px));
+            margin: 0 auto;
+        }
+
+        #burnscanFooter .burnscan-footer-cta {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+
+            gap: 35px;
+
+            padding-bottom: 60px;
+
+            border-bottom:
+                1px solid rgba(255,255,255,0.18);
+        }
+
+        #burnscanFooter .burnscan-footer-cta > * {
+            min-width: 0;
+        }
+
+        #burnscanFooter .burnscan-footer-label {
+            color: var(--brand-lime);
+
+            font-size: 11px;
+            font-weight: 800;
+
+            letter-spacing: 0.16em;
+        }
+
+        #burnscanFooter .burnscan-footer-cta h2 {
+            margin: 18px 0 0;
+
+            color: #FFFFFF;
+
+            font-family: "Outfit", sans-serif;
+            font-size: clamp(42px, 5vw, 74px);
+            font-weight: 900;
+
+            letter-spacing: -0.055em;
+            line-height: 0.98;
+        }
+
+        #burnscanFooter .burnscan-footer-cta h2 span {
+            color: var(--brand-lime);
+        }
+
+        #burnscanFooter .burnscan-footer-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            flex-shrink: 0;
+
+            min-height: 48px;
+            padding: 14px 25px;
+
+            border-radius: 999px;
+
+            background: var(--brand-lime);
+            color: var(--brand-dark);
+
+            font-size: 14px;
+            font-weight: 800;
+
+            text-decoration: none;
+
+            transition: transform 0.25s ease;
+        }
+
+        #burnscanFooter .burnscan-footer-button:hover {
+            transform: translateY(-3px);
+        }
+
+        #burnscanFooter .burnscan-footer-main {
+            display: grid;
+
+            grid-template-columns:
+                minmax(0, 1.6fr)
+                minmax(0, 1fr)
+                minmax(0, 1fr);
+
+            gap: 45px;
+
+            padding: 60px 0;
+        }
+
+        #burnscanFooter .burnscan-footer-brand {
+            display: inline-flex;
+            align-items: center;
+
+            gap: 11px;
+
+            color: #FFFFFF;
+
+            font-family: "Outfit", sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+
+            letter-spacing: -1px;
+
+            text-decoration: none;
+        }
+
+        #burnscanFooter .burnscan-footer-brand
+        .burnscan-medical-logo {
+            width: 42px;
+            height: 42px;
+
+            flex-basis: 42px;
+        }
+
+        #burnscanFooter .burnscan-footer-about p {
+            max-width: 350px;
+
+            color: #CBDCCA;
+
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        #burnscanFooter .burnscan-footer-column {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+
+            gap: 13px;
+
+            min-width: 0;
+        }
+
+        #burnscanFooter .burnscan-footer-column h3 {
+            margin: 0 0 9px;
+
+            color: var(--brand-lime);
+
+            font-size: 12px;
+            font-weight: 800;
+
+            letter-spacing: 0.12em;
+        }
+
+        #burnscanFooter .burnscan-footer-column a,
+        #burnscanFooter .burnscan-footer-column span {
+            color: #D7E6D5;
+
+            font-size: 14px;
+
+            text-decoration: none;
+            overflow-wrap: anywhere;
+        }
+
+        #burnscanFooter .burnscan-footer-column a:hover {
+            color: var(--brand-lime);
+        }
+
+        #burnscanFooter .burnscan-footer-bottom {
+            display: flex;
+            justify-content: space-between;
+
+            gap: 18px;
+
+            padding-top: 25px;
+
+            border-top:
+                1px solid rgba(255,255,255,0.18);
+
+            color: #B8CDB7;
+
+            font-size: 12px;
+            line-height: 1.65;
+        }
+
+        /* ==========================================
+           TABLET RESPONSIVE
+        ========================================== */
+
+        @media (max-width: 1024px) {
+
+            #burnscanHeader .burnscan-navbar {
+                width: calc(100% - 40px) !important;
+                gap: 16px !important;
+            }
+
+            #burnscanHeader .burnscan-nav-links a {
+                padding: 10px 12px !important;
+            }
+
+            #burnscanFooter .burnscan-footer-main {
+                gap: 28px;
+            }
+
+            #burnscanFooter .burnscan-footer-cta h2 {
+                font-size: clamp(36px, 5vw, 60px);
+            }
+        }
+
+        /* ==========================================
+           MOBILE NAVBAR
         ========================================== */
 
         @media (max-width: 850px) {
 
+            #burnscanHeader {
+                min-height: 72px !important;
+            }
+
             #burnscanHeader .burnscan-navbar {
-                min-height: 74px !important;
+                width: calc(100% - 32px) !important;
+                min-height: 72px !important;
+
+                gap: 12px !important;
             }
 
             #burnscanHeader .burnscan-brand {
-                font-size: 23px !important;
+                font-size: 24px !important;
+                gap: 9px !important;
             }
 
-            .burnscan-medical-logo {
+            #burnscanHeader .burnscan-medical-logo {
                 width: 42px;
                 height: 42px;
+
                 flex-basis: 42px;
             }
 
             #burnscanHeader .burnscan-menu-toggle {
                 display: flex !important;
+
                 margin-left: auto !important;
+
+                flex-shrink: 0 !important;
+
+                width: 45px !important;
+                height: 45px !important;
             }
 
             #burnscanHeader .burnscan-nav-cta {
@@ -359,17 +645,28 @@
 
                 flex-direction: column !important;
                 align-items: stretch !important;
+                justify-content: flex-start !important;
 
-                gap: 5px !important;
+                gap: 6px !important;
 
                 width: 100% !important;
 
-                padding: 16px !important;
+                max-height: 75vh;
+                max-height: 75dvh;
 
-                border: 1px solid rgba(255,255,255,0.15) !important;
-                border-radius: 0 0 19px 19px !important;
+                overflow-y: auto;
+                overscroll-behavior: contain;
 
-                background: var(--brand-forest) !important;
+                padding: 14px !important;
+
+                border:
+                    1px solid rgba(255,255,255,0.15) !important;
+
+                border-radius:
+                    0 0 18px 18px !important;
+
+                background:
+                    var(--brand-forest) !important;
 
                 box-shadow:
                     0 20px 40px rgba(0,0,0,0.25);
@@ -380,8 +677,34 @@
             }
 
             #burnscanHeader .burnscan-nav-links a {
+                width: 100% !important;
+                min-height: 48px !important;
+
                 justify-content: flex-start !important;
-                padding: 14px !important;
+
+                padding: 14px 16px !important;
+
+                font-size: 15px !important;
+
+                border-radius: 12px !important;
+            }
+
+            #burnscanHeader .burnscan-nav-links a.active {
+                background: rgba(185,242,139,0.16) !important;
+                color: var(--brand-lime) !important;
+            }
+
+            #burnscanHeader .burnscan-nav-links .burnscan-mobile-cta {
+                display: flex !important;
+
+                justify-content: center !important;
+
+                margin-top: 6px !important;
+
+                background: var(--brand-lime) !important;
+                color: var(--brand-dark) !important;
+
+                font-weight: 800 !important;
             }
 
             /* Hamburger animation */
@@ -406,206 +729,145 @@
         }
 
         /* ==========================================
-           FOOTER
+           MOBILE FOOTER
         ========================================== */
-
-        #burnscanFooter {
-            display: block;
-
-            width: 100%;
-
-            padding: 85px 0 28px;
-
-            background: var(--brand-dark);
-            color: #FFFFFF;
-
-            font-family: 'DM Sans', sans-serif;
-        }
-
-        #burnscanFooter .burnscan-footer-inner {
-            width: min(1180px, calc(100% - 40px));
-            margin: 0 auto;
-        }
-
-        #burnscanFooter .burnscan-footer-cta {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-
-            gap: 35px;
-
-            padding-bottom: 60px;
-
-            border-bottom: 1px solid rgba(255,255,255,0.18);
-        }
-
-        #burnscanFooter .burnscan-footer-label {
-            color: var(--brand-lime);
-
-            font-size: 11px;
-            font-weight: 800;
-
-            letter-spacing: 0.16em;
-        }
-
-        #burnscanFooter .burnscan-footer-cta h2 {
-            margin: 18px 0 0;
-
-            color: #FFFFFF;
-
-            font-family: 'Outfit', sans-serif;
-
-            font-size: clamp(42px, 5vw, 74px);
-            font-weight: 900;
-
-            letter-spacing: -0.055em;
-            line-height: 0.98;
-        }
-
-        #burnscanFooter .burnscan-footer-cta h2 span {
-            color: var(--brand-lime);
-        }
-
-        #burnscanFooter .burnscan-footer-button {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-
-            flex-shrink: 0;
-
-            padding: 14px 25px;
-
-            border-radius: 999px;
-
-            background: var(--brand-lime);
-            color: var(--brand-dark);
-
-            font-size: 14px;
-            font-weight: 800;
-
-            text-decoration: none;
-
-            transition: transform 0.25s ease;
-        }
-
-        #burnscanFooter .burnscan-footer-button:hover {
-            transform: translateY(-3px);
-        }
-
-        #burnscanFooter .burnscan-footer-main {
-            display: grid;
-            grid-template-columns: 1.6fr 1fr 1fr;
-
-            gap: 45px;
-
-            padding: 60px 0;
-        }
-
-        /* Footer brand */
-
-        #burnscanFooter .burnscan-footer-brand {
-            display: inline-flex;
-            align-items: center;
-            gap: 11px;
-
-            color: white;
-
-            font-family: 'Outfit', sans-serif;
-            font-size: 26px;
-            font-weight: 800;
-
-            letter-spacing: -1px;
-
-            text-decoration: none;
-        }
-
-        #burnscanFooter .burnscan-footer-brand
-        .burnscan-medical-logo {
-            width: 42px;
-            height: 42px;
-            flex-basis: 42px;
-        }
-
-        #burnscanFooter .burnscan-footer-about p {
-            max-width: 350px;
-
-            color: #CBDCCA;
-
-            font-size: 14px;
-            line-height: 1.8;
-        }
-
-        #burnscanFooter .burnscan-footer-column {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-
-            gap: 13px;
-        }
-
-        #burnscanFooter .burnscan-footer-column h3 {
-            margin: 0 0 9px;
-
-            color: var(--brand-lime);
-
-            font-size: 12px;
-            font-weight: 800;
-
-            letter-spacing: 0.12em;
-        }
-
-        #burnscanFooter .burnscan-footer-column a,
-        #burnscanFooter .burnscan-footer-column span {
-            color: #D7E6D5;
-
-            font-size: 14px;
-
-            text-decoration: none;
-        }
-
-        #burnscanFooter .burnscan-footer-column a:hover {
-            color: var(--brand-lime);
-        }
-
-        #burnscanFooter .burnscan-footer-bottom {
-            display: flex;
-            justify-content: space-between;
-
-            gap: 18px;
-
-            padding-top: 25px;
-
-            border-top: 1px solid rgba(255,255,255,0.18);
-
-            color: #B8CDB7;
-            font-size: 12px;
-        }
-
-        /* Footer mobile */
 
         @media (max-width: 700px) {
 
             #burnscanFooter {
-                padding-top: 65px;
+                padding: 48px 0 24px;
+
+                padding-bottom:
+                    max(24px, env(safe-area-inset-bottom));
+            }
+
+            #burnscanFooter .burnscan-footer-inner {
+                width: calc(100% - 32px);
             }
 
             #burnscanFooter .burnscan-footer-cta {
                 flex-direction: column;
                 align-items: flex-start;
+
+                gap: 24px;
+
+                padding-bottom: 36px;
+            }
+
+            #burnscanFooter .burnscan-footer-label {
+                font-size: 10px;
+
+                letter-spacing: 0.12em;
+            }
+
+            #burnscanFooter .burnscan-footer-cta h2 {
+                font-size: clamp(32px, 9vw, 48px);
+
+                line-height: 1.05;
+                letter-spacing: -0.045em;
+
+                overflow-wrap: anywhere;
+            }
+
+            #burnscanFooter .burnscan-footer-button {
+                width: 100%;
+
+                min-height: 48px;
+
+                padding: 14px 20px;
+
+                text-align: center;
             }
 
             #burnscanFooter .burnscan-footer-main {
-                grid-template-columns: 1fr;
-                gap: 35px;
+                grid-template-columns: minmax(0, 1fr);
+
+                gap: 28px;
+
+                padding: 36px 0;
+            }
+
+            #burnscanFooter .burnscan-footer-brand {
+                font-size: 24px;
+            }
+
+            #burnscanFooter .burnscan-footer-about p {
+                max-width: 100%;
+
+                font-size: 14px;
+                line-height: 1.75;
+            }
+
+            #burnscanFooter .burnscan-footer-column {
+                gap: 8px;
+            }
+
+            #burnscanFooter .burnscan-footer-column a {
+                display: flex;
+                align-items: center;
+
+                min-height: 44px;
             }
 
             #burnscanFooter .burnscan-footer-bottom {
                 flex-direction: column;
+
+                gap: 12px;
+
+                padding-top: 22px;
+
+                font-size: 12px;
+                line-height: 1.65;
+            }
+
+            input,
+            select,
+            textarea {
+                font-size: 16px;
+            }
+
+            .table-responsive {
+                width: 100%;
+                max-width: 100%;
+
+                overflow-x: auto;
+
+                -webkit-overflow-scrolling: touch;
             }
         }
 
         /* ==========================================
-           SKIP LINK
+           SMALL MOBILE
+        ========================================== */
+
+        @media (max-width: 380px) {
+
+            #burnscanHeader .burnscan-navbar {
+                width: calc(100% - 24px) !important;
+            }
+
+            #burnscanHeader .burnscan-brand {
+                font-size: 22px !important;
+            }
+
+            #burnscanHeader .burnscan-medical-logo {
+                width: 36px;
+                height: 36px;
+
+                flex-basis: 36px;
+            }
+
+            #burnscanFooter .burnscan-footer-inner {
+                width: calc(100% - 24px);
+            }
+
+            #burnscanFooter .burnscan-footer-cta h2 {
+                font-size: 30px;
+            }
+        }
+
+        /* ==========================================
+           SKIP NAVIGATION
         ========================================== */
 
         #burnscanSkipLink {
@@ -634,23 +896,32 @@
 
         @media (prefers-reduced-motion: no-preference) {
 
-            .reveal {
+            .burnscan-reveal-ready .reveal {
                 opacity: 0;
 
                 transform: translateY(30px);
 
                 transition:
                     opacity 0.75s ease,
-                    transform 0.75s cubic-bezier(.16,1,.3,1);
+                    transform 0.75s
+                    cubic-bezier(.16,1,.3,1);
             }
 
-            .reveal.visible {
+            .burnscan-reveal-ready .reveal.visible {
                 opacity: 1;
                 transform: translateY(0);
             }
         }
 
+        /* ==========================================
+           ACCESSIBILITY
+        ========================================== */
+
         @media (prefers-reduced-motion: reduce) {
+
+            html {
+                scroll-behavior: auto;
+            }
 
             #burnscanHeader *,
             #burnscanFooter * {
@@ -663,9 +934,19 @@
                 transform: none !important;
             }
         }
+
     </style>
 
-    {% block extra_css %}{% endblock %}
+    <!-- CSS KHUSUS SETIAP HALAMAN -->
+
+    {% block extra_css %}
+    {% endblock %}
+
+    <!-- RESPONSIVE CSS BURNSCAN -->
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/responsive.css') }}?v=2">
+
 </head>
 
 <body>
@@ -706,8 +987,11 @@
 
                         <defs>
 
-                            <radialGradient id="navCenterGlow"
-                                cx="50%" cy="50%" r="55%">
+                            <radialGradient
+                                id="navCenterGlow"
+                                cx="50%"
+                                cy="50%"
+                                r="55%">
 
                                 <stop offset="0%"
                                       stop-color="#193D2F"/>
@@ -720,9 +1004,12 @@
 
                             </radialGradient>
 
-                            <linearGradient id="navRingGradient"
-                                x1="0%" y1="0%"
-                                x2="100%" y2="100%">
+                            <linearGradient
+                                id="navRingGradient"
+                                x1="0%"
+                                y1="0%"
+                                x2="100%"
+                                y2="100%">
 
                                 <stop offset="0%"
                                       stop-color="#DDF7C8"/>
@@ -807,40 +1094,54 @@
                  id="burnscanNavLinks">
 
                 <a href="{{ url_for('home') }}"
-                   class="{% if request.endpoint == 'home' %}active{% endif %}">
+                   class="{% if request.endpoint == 'home' %}active{% endif %}"
+                   {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>
                     Beranda
                 </a>
 
                 <a href="{{ url_for('tentang') }}"
-                   class="{% if request.endpoint == 'tentang' %}active{% endif %}">
+                   class="{% if request.endpoint == 'tentang' %}active{% endif %}"
+                   {% if request.endpoint == 'tentang' %}aria-current="page"{% endif %}>
                     Tentang
                 </a>
 
                 <a href="{{ url_for('edukasi') }}"
-                   class="{% if request.endpoint == 'edukasi' %}active{% endif %}">
+                   class="{% if request.endpoint == 'edukasi' %}active{% endif %}"
+                   {% if request.endpoint == 'edukasi' %}aria-current="page"{% endif %}>
                     Edukasi
                 </a>
 
                 <a href="{{ url_for('deteksi') }}"
-                   class="{% if request.endpoint == 'deteksi' %}active{% endif %}">
+                   class="{% if request.endpoint == 'deteksi' %}active{% endif %}"
+                   {% if request.endpoint == 'deteksi' %}aria-current="page"{% endif %}>
                     Deteksi
+                </a>
+
+                <!-- CTA MOBILE -->
+
+                <a href="{{ url_for('deteksi') }}"
+                   class="burnscan-mobile-cta">
+
+                    Mulai Deteksi ↗
+
                 </a>
 
             </div>
 
 
-            <!-- CTA BUTTON -->
+            <!-- CTA DESKTOP -->
 
             <a href="{{ url_for('deteksi') }}"
                class="burnscan-nav-cta">
 
                 Mulai Deteksi
+
                 <span aria-hidden="true">↗</span>
 
             </a>
 
 
-            <!-- MOBILE MENU -->
+            <!-- MOBILE HAMBURGER MENU -->
 
             <button
                 id="burnscanMenuToggle"
@@ -881,7 +1182,7 @@
 
         <div class="burnscan-footer-inner">
 
-            <!-- Footer CTA -->
+            <!-- FOOTER CTA -->
 
             <div class="burnscan-footer-cta">
 
@@ -908,11 +1209,11 @@
             </div>
 
 
-            <!-- Footer Main -->
+            <!-- FOOTER MAIN -->
 
             <div class="burnscan-footer-main">
 
-                <!-- Brand -->
+                <!-- BRAND -->
 
                 <div class="burnscan-footer-about">
 
@@ -920,7 +1221,7 @@
                        class="burnscan-footer-brand"
                        aria-label="BurnScan - Beranda">
 
-                        <!-- SAME MEDICAL LOGO -->
+                        <!-- MEDICAL SCAN LOGO -->
 
                         <span class="burnscan-medical-logo"
                               aria-hidden="true">
@@ -931,8 +1232,11 @@
 
                                 <defs>
 
-                                    <radialGradient id="footerCenterGlow"
-                                        cx="50%" cy="50%" r="55%">
+                                    <radialGradient
+                                        id="footerCenterGlow"
+                                        cx="50%"
+                                        cy="50%"
+                                        r="55%">
 
                                         <stop offset="0%"
                                               stop-color="#193D2F"/>
@@ -945,9 +1249,12 @@
 
                                     </radialGradient>
 
-                                    <linearGradient id="footerRingGradient"
-                                        x1="0%" y1="0%"
-                                        x2="100%" y2="100%">
+                                    <linearGradient
+                                        id="footerRingGradient"
+                                        x1="0%"
+                                        y1="0%"
+                                        x2="100%"
+                                        y2="100%">
 
                                         <stop offset="0%"
                                               stop-color="#DDF7C8"/>
@@ -1027,7 +1334,7 @@
                 </div>
 
 
-                <!-- Navigation -->
+                <!-- NAVIGATION -->
 
                 <div class="burnscan-footer-column">
 
@@ -1052,7 +1359,7 @@
                 </div>
 
 
-                <!-- Information -->
+                <!-- INFORMATION -->
 
                 <div class="burnscan-footer-column">
 
@@ -1075,7 +1382,7 @@
             </div>
 
 
-            <!-- Copyright -->
+            <!-- COPYRIGHT -->
 
             <div class="burnscan-footer-bottom">
 
@@ -1100,7 +1407,10 @@
     ======================================= -->
 
     <script>
+
     (() => {
+
+        "use strict";
 
         const toggle = document.getElementById(
             "burnscanMenuToggle"
@@ -1111,6 +1421,10 @@
         );
 
         if (!toggle || !links) return;
+
+        const mobileScreen = window.matchMedia(
+            "(max-width: 850px)"
+        );
 
         function setMenu(open) {
 
@@ -1127,15 +1441,15 @@
                 "aria-label",
                 open ? "Tutup menu" : "Buka menu"
             );
-
         }
 
         toggle.addEventListener("click", () => {
 
-            setMenu(
-                !links.classList.contains("is-open")
+            const isOpen = links.classList.contains(
+                "is-open"
             );
 
+            setMenu(!isOpen);
         });
 
         links.querySelectorAll("a").forEach(link => {
@@ -1148,8 +1462,12 @@
 
         document.addEventListener("keydown", event => {
 
-            if (event.key === "Escape") {
+            if (
+                event.key === "Escape" &&
+                links.classList.contains("is-open")
+            ) {
                 setMenu(false);
+                toggle.focus();
             }
 
         });
@@ -1165,7 +1483,31 @@
 
         });
 
+        function handleScreenChange(event) {
+
+            if (!event.matches) {
+                setMenu(false);
+            }
+
+        }
+
+        if (mobileScreen.addEventListener) {
+
+            mobileScreen.addEventListener(
+                "change",
+                handleScreenChange
+            );
+
+        } else if (mobileScreen.addListener) {
+
+            mobileScreen.addListener(
+                handleScreenChange
+            );
+
+        }
+
     })();
+
     </script>
 
 
@@ -1174,7 +1516,10 @@
     ======================================= -->
 
     <script>
+
     (() => {
+
+        "use strict";
 
         const items = document.querySelectorAll(".reveal");
 
@@ -1197,24 +1542,34 @@
         }
 
         const observer = new IntersectionObserver(
+
             entries => {
 
                 entries.forEach(entry => {
 
                     if (entry.isIntersecting) {
 
-                        entry.target.classList.add("visible");
+                        entry.target.classList.add(
+                            "visible"
+                        );
 
-                        observer.unobserve(entry.target);
-
+                        observer.unobserve(
+                            entry.target
+                        );
                     }
 
                 });
 
             },
+
             {
                 threshold: 0.08
             }
+
+        );
+
+        document.documentElement.classList.add(
+            "burnscan-reveal-ready"
         );
 
         items.forEach(item => {
@@ -1222,13 +1577,17 @@
         });
 
     })();
+
     </script>
 
 
-    <!-- SCRIPTS KHUSUS SETIAP HALAMAN -->
+    <!-- ======================================
+         SCRIPTS KHUSUS SETIAP HALAMAN
+    ======================================= -->
 
     {% block extra_js %}
     {% endblock %}
 
 </body>
+
 </html>

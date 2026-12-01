@@ -1,0 +1,76 @@
+{
+    "architecture": "MobileNetV2",
+    "selected_stage": "head",
+    "class_names": [
+        "Level_1",
+        "Level_2",
+        "Level_3"
+    ],
+    "image_size": [
+        224,
+        224
+    ],
+    "input_color": "RGB",
+    "input_range": "0-1",
+    "hsv_used": false,
+    "batch_size": 16,
+    "best_head_validation_accuracy": 0.7471697926521301,
+    "best_fine_validation_accuracy": 0.7396226525306702,
+    "test_accuracy": 0.7114093899726868,
+    "test_loss": 0.8406753540039062,
+    "balanced_accuracy": 0.7312925170068026,
+    "classification_report": {
+        "Level_1": {
+            "precision": 0.7555555555555555,
+            "recall": 0.6938775510204082,
+            "f1-score": 0.723404255319149,
+            "support": 49.0
+        },
+        "Level_2": {
+            "precision": 0.72,
+            "recall": 0.6,
+            "f1-score": 0.6545454545454545,
+            "support": 60.0
+        },
+        "Level_3": {
+            "precision": 0.6666666666666666,
+            "recall": 0.9,
+            "f1-score": 0.7659574468085106,
+            "support": 40.0
+        },
+        "accuracy": 0.7114093959731543,
+        "macro avg": {
+            "precision": 0.7140740740740741,
+            "recall": 0.7312925170068026,
+            "f1-score": 0.714635718891038,
+            "support": 149.0
+        },
+        "weighted avg": {
+            "precision": 0.7173750932140194,
+            "recall": 0.7114093959731543,
+            "f1-score": 0.7070995547362819,
+            "support": 149.0
+        }
+    },
+    "confusion_matrix": [
+        [
+            34,
+            10,
+            5
+        ],
+        [
+            11,
+            36,
+            13
+        ],
+        [
+            0,
+            4,
+            36
+        ]
+    ],
+    "confidence_threshold": 0.85,
+    "accepted_predictions": 99,
+    "coverage": 0.6644295302013423,
+    "accepted_accuracy": 0.8484848484848485
+}
