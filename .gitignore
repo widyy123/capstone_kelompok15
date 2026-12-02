@@ -10,4 +10,7 @@ dataset/
 dataset_bersih/
 model_lama/
 hasil_evaluasi/
+duplikat_dipindah/
+bersihkan_dataset_duplikat.py
+cek_dataset.py
 model/burn_cnn_backup_*.keras
