@@ -19,7 +19,8 @@ from sklearn.metrics import (
 # ===================================
 
 BASE_DIR = Path(__file__).resolve().parent
-DATASET_DIR = BASE_DIR / "dataset"
+CLEAN_DATASET_DIR = BASE_DIR / "dataset_bersih"
+DATASET_DIR = CLEAN_DATASET_DIR if CLEAN_DATASET_DIR.is_dir() else (BASE_DIR / "dataset")
 MODEL_DIR = BASE_DIR / "model"
 OUTPUT_DIR = BASE_DIR / "hasil_evaluasi"
 OUTPUT_DIR.mkdir(exist_ok=True)
@@ -33,26 +34,24 @@ BATCH_SIZE = 16
 SPLIT = sys.argv[1] if len(sys.argv) > 1 else "test"
 
 # ===================================
-# MEMUAT MODEL DAN LABEL (3 KELAS)
+# MEMUAT MODEL DAN LABEL
 # ===================================
 
+print(f"Menggunakan folder dataset: {DATASET_DIR.name}")
 print("Memuat model CNN BurnScan...")
-model = tf.keras.models.load_model(MODEL_DIR / "burn_cnn.keras")
+model = tf.keras.models.load_model(MODEL_DIR / "burn_cnn.keras", compile=False)
 
 with open(MODEL_DIR / "labels.json", encoding="utf-8") as f:
     CLASS_NAMES = json.load(f)
 
-if len(CLASS_NAMES) != 3:
-    print(f"Peringatan: jumlah label di labels.json adalah {len(CLASS_NAMES)}, bukan 3.")
-
-print("Kategori (3 kelas):", CLASS_NAMES)
+print(f"Kategori ({len(CLASS_NAMES)} kelas):", CLASS_NAMES)
 
 # ===================================
 # MEMBACA DATASET
 # ===================================
 
 print(f"Membaca dataset {SPLIT}...")
-dataset = tf.keras.utils.image_dataset_from_directory(
+raw_dataset = tf.keras.utils.image_dataset_from_directory(
     DATASET_DIR / SPLIT,
     labels="inferred",
     label_mode="int",
@@ -61,6 +60,7 @@ dataset = tf.keras.utils.image_dataset_from_directory(
     batch_size=BATCH_SIZE,
     shuffle=False,  # wajib False agar urutan label sejajar dengan prediksi
 )
+file_paths = list(raw_dataset.file_paths)
 
 
 # Normalisasi sama persis dengan train_model.py: 0-255 -> 0-1
@@ -69,7 +69,7 @@ def normalize_rgb(images, labels):
     return tf.cast(images, tf.float32) / 255.0, labels
 
 
-dataset = dataset.map(normalize_rgb).prefetch(tf.data.AUTOTUNE)
+dataset = raw_dataset.map(normalize_rgb).prefetch(tf.data.AUTOTUNE)
 
 # ===================================
 # PREDIKSI & CONFIDENCE
@@ -107,7 +107,7 @@ matrix = confusion_matrix(
 )
 
 print("\n" + "=" * 50)
-print(f"HASIL EVALUASI MODEL CNN BURNSCAN 3 KELAS ({SPLIT.upper()})")
+print(f"HASIL EVALUASI MODEL CNN BURNSCAN ({SPLIT.upper()})")
 print("=" * 50)
 print(f"Accuracy : {akurasi:.2f}%")
 print(f"QWK      : {qwk:.3f}  (kesesuaian berurutan, 1 = sempurna)")
@@ -148,11 +148,25 @@ for i, name in enumerate(CLASS_NAMES):
             f"({salah[j]} gambar, rata-rata confidence {avg_err_conf:.2f}%)"
         )
 
+tertukar_l1_l2 = []
+if "Level_1" in CLASS_NAMES and "Level_2" in CLASS_NAMES:
+    idx_l1 = CLASS_NAMES.index("Level_1")
+    idx_l2 = CLASS_NAMES.index("Level_2")
+    for path, t, p, conf in zip(file_paths, y_true, y_pred, y_conf):
+        if {int(t), int(p)} == {idx_l1, idx_l2} and int(t) != int(p):
+            rel = Path(path).relative_to(BASE_DIR) if Path(path).is_relative_to(BASE_DIR) else Path(path)
+            tertukar_l1_l2.append((CLASS_NAMES[int(t)], CLASS_NAMES[int(p)], float(conf), str(rel)))
+
+print(f"\nGambar tertukar Level_1 <-> Level_2 ({len(tertukar_l1_l2)}):")
+for asli, pred, conf, rel in tertukar_l1_l2:
+    print(f"  Asli: {asli:7s} | Prediksi: {pred:7s} ({conf:5.1f}%) -> {rel}")
+
 # ===================================
 # MENYIMPAN HASIL
 # ===================================
 
 with open(OUTPUT_DIR / f"laporan_{SPLIT}.txt", "w", encoding="utf-8") as f:
+    f.write(f"Dataset: {DATASET_DIR.name}\n")
     f.write(f"Accuracy: {akurasi:.2f}%\n")
     f.write(f"QWK: {qwk:.3f}\n\n")
     f.write(report)
@@ -166,6 +180,9 @@ with open(OUTPUT_DIR / f"laporan_{SPLIT}.txt", "w", encoding="utf-8") as f:
                 f"  {name}: rata-rata {y_conf[mask].mean():.2f}% "
                 f"(min {y_conf[mask].min():.2f}%, max {y_conf[mask].max():.2f}%)\n"
             )
+    f.write(f"\nGambar tertukar Level_1 <-> Level_2 ({len(tertukar_l1_l2)}):\n")
+    for asli, pred, conf, rel in tertukar_l1_l2:
+        f.write(f"  Asli: {asli} | Prediksi: {pred} ({conf:.1f}%) -> {rel}\n")
 
 fig, ax = plt.subplots(figsize=(6, 5))
 im = ax.imshow(matrix, cmap="Blues")
@@ -175,7 +192,7 @@ ax.set_xticklabels(CLASS_NAMES, rotation=30, ha="right")
 ax.set_yticklabels(CLASS_NAMES)
 ax.set_xlabel("Prediksi")
 ax.set_ylabel("Label asli")
-ax.set_title(f"Confusion Matrix 3 Kelas ({SPLIT})")
+ax.set_title(f"Confusion Matrix ({SPLIT} - {DATASET_DIR.name})")
 batas = matrix.max() / 2 if matrix.max() else 0
 for i in range(len(CLASS_NAMES)):
     for j in range(len(CLASS_NAMES)):

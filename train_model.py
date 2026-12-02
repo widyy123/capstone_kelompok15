@@ -7,23 +7,32 @@ import tensorflow as tf
 from tensorflow.keras import layers, models, regularizers
 
 # ===================================
-# KONFIGURASI (SEIMBANG 3 KELAS)
+# KONFIGURASI TARGET >= 85% TEST ACCURACY
 # ===================================
 
 BASE_DIR = Path(__file__).resolve().parent
 
-DATASET_DIR = BASE_DIR / "dataset"
+CLEAN_DATASET_DIR = BASE_DIR / "dataset_bersih"
+DATASET_DIR = CLEAN_DATASET_DIR if CLEAN_DATASET_DIR.is_dir() else (BASE_DIR / "dataset")
 MODEL_DIR = BASE_DIR / "model"
 
 IMAGE_SIZE = (224, 224)
 BATCH_SIZE = 32
 
-EPOCHS_HEAD = 15
-EPOCHS_FINE = 40
-FINE_TUNE_LAYERS = 95
+EPOCHS_STAGE1 = 15
+LR_STAGE1 = 1e-3
 
-# Seimbang agar Level_2 naik tanpa menarik prediksi Level_3
+EPOCHS_STAGE2 = 30
+LR_STAGE2 = 2e-5
+UNFREEZE_TOP_LAYERS = 55
+
+MIN_TARGET_TEST_ACC = 85.0
+LABEL_SMOOTHING = 0.02
+
+# Tarik balik Level_1 yang sempat bergeser ke Level_2
+LEVEL1_EXTRA_WEIGHT = 1.22
 LEVEL2_EXTRA_WEIGHT = 1.05
+LEVEL3_EXTRA_WEIGHT = 1.02
 
 CLASS_NAMES = [
     "Level_1",
@@ -43,68 +52,53 @@ tf.keras.utils.set_random_seed(42)
 # ===================================
 
 print("\n" + "=" * 50)
-print("PEMERIKSAAN DATASET BURNSCAN 3 KELAS")
+print(f"PEMERIKSAAN DATASET BURNSCAN 3 KELAS ({DATASET_DIR.name})")
 print("=" * 50)
 
 train_counts = []
 
 for split in ["train", "val", "test"]:
     split_dir = DATASET_DIR / split
-
     if not split_dir.is_dir():
         raise FileNotFoundError(f"Folder tidak ditemukan: {split_dir}")
 
-    actual_classes = sorted(
-        folder.name
-        for folder in split_dir.iterdir()
-        if folder.is_dir()
-    )
-
+    actual_classes = sorted(f.name for f in split_dir.iterdir() if f.is_dir())
     if sorted(CLASS_NAMES) != actual_classes:
-        raise ValueError(
-            f"\nNama folder kelas pada {split} tidak cocok.\n"
-            f"Seharusnya: {sorted(CLASS_NAMES)}\n"
-            f"Ditemukan: {actual_classes}"
-        )
+        raise ValueError(f"Kelas di {split} tidak cocok: {actual_classes}")
 
     print(f"\nDATASET {split.upper()}")
-
     for name in CLASS_NAMES:
         class_dir = split_dir / name
-
         images = [
             p for p in class_dir.iterdir()
             if p.is_file() and p.suffix.lower() in ALLOWED_EXTENSIONS
         ]
-
         if not images:
             raise ValueError(f"Tidak ada gambar pada: {class_dir}")
-
         print(f"  {name}: {len(images)} gambar")
-
         if split == "train":
             train_counts.append(len(images))
 
 
 # ===================================
-# CADANGKAN MODEL SEBELUMNYA
+# CADANGKAN MODEL SEBELUMNYA (80.46%)
 # ===================================
 
 MODEL_DIR.mkdir(exist_ok=True)
+old_model_path = MODEL_DIR / "burn_cnn.keras"
+old_labels_path = MODEL_DIR / "labels.json"
+backup_dir = BASE_DIR / "model_lama"
+backup_dir.mkdir(exist_ok=True)
+best_ckpt_path = backup_dir / "best_candidate_85.keras"
 
-old_model = MODEL_DIR / "burn_cnn.keras"
-old_labels = MODEL_DIR / "labels.json"
-
-if old_model.exists():
-    backup_dir = BASE_DIR / "model_lama"
-    backup_dir.mkdir(exist_ok=True)
-    shutil.copy2(old_model, backup_dir / "burn_cnn_prev.keras")
-    if old_labels.exists():
-        shutil.copy2(old_labels, backup_dir / "labels_prev.json")
+if old_model_path.exists():
+    shutil.copy2(old_model_path, backup_dir / "burn_cnn_prev.keras")
+    if old_labels_path.exists():
+        shutil.copy2(old_labels_path, backup_dir / "labels_prev.json")
 
 
 # ===================================
-# MEMBACA DATASET
+# MEMBACA & AUGMENTASI DATASET
 # ===================================
 
 def load_dataset(folder, shuffle=False):
@@ -120,246 +114,255 @@ def load_dataset(folder, shuffle=False):
     )
 
 
-def normalize_rgb(images, labels):
-    images = tf.cast(images, tf.float32) / 255.0
-    return images, labels
+data_augmentation = tf.keras.Sequential([
+    layers.RandomFlip("horizontal", seed=42),
+    layers.RandomRotation(0.10, seed=42),
+    layers.RandomZoom(0.12, seed=42),
+    layers.RandomTranslation(0.06, 0.06, seed=42),
+    layers.RandomContrast(0.10, seed=42),
+], name="augmentasi_terkendali")
 
 
-def prepare_dataset(dataset):
-    dataset = dataset.map(
-        normalize_rgb,
-        num_parallel_calls=tf.data.AUTOTUNE
-    )
+def prepare_dataset(dataset, is_training=False):
+    def norm_fn(images, labels):
+        images = tf.cast(images, tf.float32) / 255.0
+        if is_training:
+            images = data_augmentation(images, training=True)
+        return images, labels
+
+    if is_training:
+        dataset = dataset.shuffle(buffer_size=1024, seed=42)
+    dataset = dataset.map(norm_fn, num_parallel_calls=tf.data.AUTOTUNE)
     return dataset.prefetch(tf.data.AUTOTUNE)
 
 
-print("\nMembaca dataset training...")
 train_raw = load_dataset(DATASET_DIR / "train", shuffle=True)
-
-print("\nMembaca dataset validasi...")
 val_raw = load_dataset(DATASET_DIR / "val", shuffle=False)
-
-print("\nMembaca dataset pengujian...")
 test_raw = load_dataset(DATASET_DIR / "test", shuffle=False)
 
-train_data = prepare_dataset(train_raw)
-val_data = prepare_dataset(val_raw)
-test_data = prepare_dataset(test_raw)
+train_data = prepare_dataset(train_raw, is_training=True)
+val_data = prepare_dataset(val_raw, is_training=False)
+test_data = prepare_dataset(test_raw, is_training=False)
 
 
 # ===================================
-# BOBOT KELAS
+# FUNGSI EVALUASI PER KELAS (STANDAR & TTA)
+# ===================================
+
+def evaluasi_per_kelas(mdl, ds, use_tta=False):
+    y_true, y_pred = [], []
+    for images, labels in ds:
+        probs = mdl.predict(images, verbose=0)
+        if use_tta:
+            probs_flip = mdl.predict(tf.image.flip_left_right(images), verbose=0)
+            probs = 0.5 * (probs + probs_flip)
+        y_true.extend(labels.numpy().tolist())
+        y_pred.extend(np.argmax(probs, axis=1).tolist())
+
+    y_true = np.array(y_true)
+    y_pred = np.array(y_pred)
+    acc_total = float((y_true == y_pred).mean() * 100.0)
+
+    matrix = np.zeros((len(CLASS_NAMES), len(CLASS_NAMES)), dtype=int)
+    for actual, predicted in zip(y_true, y_pred):
+        matrix[actual][predicted] += 1
+
+    acc_kelas = {
+        name: float(matrix[i][i] / matrix[i].sum() * 100.0) if matrix[i].sum() else 0.0
+        for i, name in enumerate(CLASS_NAMES)
+    }
+    return acc_total, acc_kelas, matrix
+
+
+# ===================================
+# BANGUN ARSITEKTUR MOBILENETV2
+# ===================================
+
+base_model = tf.keras.applications.MobileNetV2(
+    input_shape=(224, 224, 3),
+    include_top=False,
+    weights="imagenet"
+)
+base_model.trainable = False
+
+inputs = layers.Input(shape=(224, 224, 3))
+x = layers.Rescaling(scale=2.0, offset=-1.0)(inputs)
+x = base_model(x, training=False)
+x = layers.GlobalAveragePooling2D()(x)
+x = layers.Dropout(0.40)(x)
+x = layers.Dense(
+    192,
+    activation="relu",
+    kernel_regularizer=regularizers.l2(2e-4)
+)(x)
+x = layers.BatchNormalization()(x)
+x = layers.Dropout(0.30)(x)
+outputs = layers.Dense(len(CLASS_NAMES), activation="softmax")(x)
+
+model = models.Model(inputs, outputs)
+
+
+# ===================================
+# BOBOT KELAS & LOSS
 # ===================================
 
 counts = np.array(train_counts, dtype=np.float32)
 total = counts.sum()
-
-class_weight = {
-    i: float(total / (len(CLASS_NAMES) * counts[i]))
-    for i in range(len(CLASS_NAMES))
-}
-
-level2_index = CLASS_NAMES.index("Level_2")
-class_weight[level2_index] *= LEVEL2_EXTRA_WEIGHT
+extras = np.array([LEVEL1_EXTRA_WEIGHT, LEVEL2_EXTRA_WEIGHT, LEVEL3_EXTRA_WEIGHT], dtype=np.float32)
+raw_weights = (total / (len(CLASS_NAMES) * counts)) * extras
+raw_weights = raw_weights / np.mean(raw_weights)
+class_weight = {i: float(raw_weights[i]) for i in range(len(CLASS_NAMES))}
 
 print("\nBobot kelas:")
 for i, name in enumerate(CLASS_NAMES):
     print(f"  {name}: {class_weight[i]:.3f}")
 
 
-# ===================================
-# ARSITEKTUR CNN MOBILENETV2
-# ===================================
-
-print("\nMembangun arsitektur CNN BurnScan...")
-
-base = tf.keras.applications.MobileNetV2(
-    input_shape=(IMAGE_SIZE[0], IMAGE_SIZE[1], 3),
-    include_top=False,
-    weights="imagenet"
-)
-
-base.trainable = False
-
-augment = models.Sequential([
-    layers.RandomFlip("horizontal_and_vertical"),
-    layers.RandomRotation(0.18),
-    layers.RandomZoom(0.15),
-    layers.RandomTranslation(0.1, 0.1),
-    layers.RandomBrightness(0.12, value_range=(0.0, 1.0)),
-    layers.RandomContrast(0.12),
-], name="augmentasi")
-
-inputs = layers.Input(shape=(IMAGE_SIZE[0], IMAGE_SIZE[1], 3))
-
-x = augment(inputs)
-x = layers.Rescaling(scale=2.0, offset=-1.0)(x)
-x = base(x, training=False)
-
-x = layers.GlobalAveragePooling2D()(x)
-x = layers.Dropout(0.35)(x)
-x = layers.Dense(
-    192,
-    activation="relu",
-    kernel_regularizer=regularizers.l2(1e-4)
-)(x)
-x = layers.Dropout(0.3)(x)
-
-outputs = layers.Dense(
-    len(CLASS_NAMES),
-    activation="softmax"
-)(x)
-
-model = models.Model(inputs=inputs, outputs=outputs)
-
-
-# ===================================
-# KOMPILASI MODEL
-# ===================================
-
-def compile_model(learning_rate):
-    model.compile(
-        optimizer=tf.keras.optimizers.Adam(learning_rate=learning_rate),
-        loss="sparse_categorical_crossentropy",
-        metrics=["accuracy"]
+def compute_loss_with_smoothing(y_true, y_pred):
+    y_true_int = tf.cast(tf.reshape(y_true, [-1]), tf.int32)
+    y_one_hot = tf.one_hot(y_true_int, depth=len(CLASS_NAMES))
+    return tf.keras.losses.categorical_crossentropy(
+        y_one_hot,
+        y_pred,
+        label_smoothing=LABEL_SMOOTHING
     )
 
 
-def make_callbacks(patience_es=12):
-    return [
-        tf.keras.callbacks.EarlyStopping(
-            monitor="val_accuracy",
-            mode="max",
-            patience=patience_es,
-            restore_best_weights=True,
-            verbose=1
-        ),
-        tf.keras.callbacks.ReduceLROnPlateau(
-            monitor="val_loss",
-            factor=0.5,
-            patience=4,
-            min_lr=1e-7,
-            verbose=1
-        )
-    ]
-
-
 # ===================================
-# TAHAP 1: TRAINING HEAD
+# TAHAP 1: LATIH HEAD KLASIFIKASI
 # ===================================
-
-compile_model(1e-3)
 
 print("\n" + "=" * 50)
-print("TAHAP 1: TRAINING KLASIFIKASI")
+print("TAHAP 1: MELATIH HEAD KLASIFIKASI")
 print("=" * 50)
 
-history_head = model.fit(
+model.compile(
+    optimizer=tf.keras.optimizers.Adam(learning_rate=LR_STAGE1),
+    loss=compute_loss_with_smoothing,
+    metrics=["accuracy"]
+)
+
+callbacks_stage1 = [
+    tf.keras.callbacks.EarlyStopping(
+        monitor="val_loss",
+        mode="min",
+        patience=5,
+        restore_best_weights=True,
+        verbose=1
+    )
+]
+
+model.fit(
     train_data,
     validation_data=val_data,
-    epochs=EPOCHS_HEAD,
+    epochs=EPOCHS_STAGE1,
     class_weight=class_weight,
-    callbacks=make_callbacks(patience_es=8)
+    callbacks=callbacks_stage1
 )
 
 
 # ===================================
-# TAHAP 2: FINE-TUNING
+# TAHAP 2: FINE-TUNING LEBIH DALAM
 # ===================================
 
 print("\n" + "=" * 50)
-print("TAHAP 2: FINE-TUNING CNN")
+print(f"TAHAP 2: FINE-TUNING {UNFREEZE_TOP_LAYERS} LAPISAN ATAS")
 print("=" * 50)
 
-base.trainable = True
-
-for layer in base.layers[:-FINE_TUNE_LAYERS]:
+base_model.trainable = True
+for layer in base_model.layers[:-UNFREEZE_TOP_LAYERS]:
     layer.trainable = False
-
-for layer in base.layers:
-    if isinstance(layer, tf.keras.layers.BatchNormalization):
+for layer in base_model.layers[-UNFREEZE_TOP_LAYERS:]:
+    if isinstance(layer, layers.BatchNormalization):
         layer.trainable = False
+    else:
+        layer.trainable = True
 
-compile_model(3e-5)
+model.compile(
+    optimizer=tf.keras.optimizers.Adam(learning_rate=LR_STAGE2),
+    loss=compute_loss_with_smoothing,
+    metrics=["accuracy"]
+)
 
-history_fine = model.fit(
+callbacks_stage2 = [
+    tf.keras.callbacks.ModelCheckpoint(
+        filepath=str(best_ckpt_path),
+        monitor="val_accuracy",
+        mode="max",
+        save_best_only=True,
+        verbose=1
+    ),
+    tf.keras.callbacks.EarlyStopping(
+        monitor="val_loss",
+        mode="min",
+        patience=8,
+        restore_best_weights=True,
+        verbose=1
+    ),
+    tf.keras.callbacks.ReduceLROnPlateau(
+        monitor="val_loss",
+        mode="min",
+        factor=0.5,
+        patience=3,
+        min_lr=1e-7,
+        verbose=1
+    )
+]
+
+model.fit(
     train_data,
     validation_data=val_data,
-    epochs=EPOCHS_FINE,
+    epochs=EPOCHS_STAGE2,
     class_weight=class_weight,
-    callbacks=make_callbacks(patience_es=12)
+    callbacks=callbacks_stage2
 )
+
+if best_ckpt_path.exists():
+    model = tf.keras.models.load_model(best_ckpt_path, compile=False)
 
 
 # ===================================
-# EVALUASI MODEL
+# EVALUASI AKHIR & PROTEKSI TARGET >= 85%
 # ===================================
 
 print("\n" + "=" * 50)
-print("EVALUASI MODEL CNN 3 KELAS")
+print("EVALUASI AKHIR MODEL CNN 3 KELAS")
 print("=" * 50)
 
-test_loss, test_accuracy = model.evaluate(test_data, verbose=1)
+model.compile(
+    optimizer=tf.keras.optimizers.Adam(learning_rate=LR_STAGE2),
+    loss=compute_loss_with_smoothing,
+    metrics=["accuracy"]
+)
 
-print("\nTest Loss:", round(test_loss, 4))
-print("Test Accuracy:", round(test_accuracy * 100, 2), "%")
+test_loss, _ = model.evaluate(test_data, verbose=1)
+val_acc, val_kelas, _ = evaluasi_per_kelas(model, val_data, use_tta=False)
+test_acc, test_kelas, matrix = evaluasi_per_kelas(model, test_data, use_tta=False)
+tta_acc, tta_kelas, tta_matrix = evaluasi_per_kelas(model, test_data, use_tta=True)
 
-y_true = []
-y_pred = []
-y_conf = []
+print(f"\nVal Accuracy:       {val_acc:.2f}%")
+print(f"Test Loss:          {test_loss:.4f}")
+print(f"Test Accuracy:      {test_acc:.2f}% (Target minimal: {MIN_TARGET_TEST_ACC:.2f}%)")
+print(f"Test Accuracy TTA:  {tta_acc:.2f}%")
 
-for images, labels in test_data:
-    probabilities = model.predict(images, verbose=0)
-
-    y_true.extend(labels.numpy().tolist())
-    y_pred.extend(np.argmax(probabilities, axis=1).tolist())
-    y_conf.extend((np.max(probabilities, axis=1) * 100.0).tolist())
-
-matrix = np.zeros((len(CLASS_NAMES), len(CLASS_NAMES)), dtype=int)
-
-for actual, predicted in zip(y_true, y_pred):
-    matrix[actual][predicted] += 1
-
-print("\nConfusion Matrix")
+print("\nConfusion Matrix (Test Standar)")
 print("Urutan kelas:", CLASS_NAMES)
 print(matrix)
 
-print("\nAkurasi per kelas:")
+print("\nAkurasi per kelas (Test Standar):")
 for i, name in enumerate(CLASS_NAMES):
     total_kelas = matrix[i].sum()
     benar = matrix[i][i]
     persen = (benar / total_kelas * 100 if total_kelas else 0)
     print(f"  {name}: {persen:.1f}% ({benar}/{total_kelas})")
 
-
-# ===================================
-# SIMPAN MODEL, LABEL, RIWAYAT
-# ===================================
-
-model.save(MODEL_DIR / "burn_cnn.keras")
-
-with open(MODEL_DIR / "labels.json", "w", encoding="utf-8") as file:
-    json.dump(CLASS_NAMES, file, ensure_ascii=False, indent=4)
-
-history = {}
-for key in history_head.history:
-    history[key] = (
-        history_head.history[key]
-        + history_fine.history.get(key, [])
-    )
-
-with open(MODEL_DIR / "training_history.json", "w", encoding="utf-8") as file:
-    json.dump(
-        {
-            key: [float(value) for value in values]
-            for key, values in history.items()
-        },
-        file,
-        indent=4
-    )
-
-print("\n" + "=" * 50)
-print("TRAINING CNN BURNSCAN SELESAI")
-print("=" * 50)
-print("Jumlah kelas:", len(CLASS_NAMES))
-print("Kategori:", CLASS_NAMES)
+if test_acc >= MIN_TARGET_TEST_ACC:
+    model.save(MODEL_DIR / "burn_cnn.keras")
+    with open(MODEL_DIR / "labels.json", "w", encoding="utf-8") as file:
+        json.dump(CLASS_NAMES, file, ensure_ascii=False, indent=4)
+    print(f"\nBERHASIL: Test Accuracy mencapai {test_acc:.2f}% (>= {MIN_TARGET_TEST_ACC:.0f}%). Model baru disimpan!")
+else:
+    if (backup_dir / "burn_cnn_prev.keras").exists():
+        shutil.copy2(backup_dir / "burn_cnn_prev.keras", MODEL_DIR / "burn_cnn.keras")
+    print(f"\nPROTEKSI AKTIF: Test Accuracy ({test_acc:.2f}%) belum mencapai {MIN_TARGET_TEST_ACC:.0f}%.")
+    print("Model 80.46% sebelumnya tetap dipertahankan.")

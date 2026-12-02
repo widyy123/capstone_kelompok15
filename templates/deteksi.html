@@ -27,18 +27,19 @@
     box-sizing: border-box;
 }
 
+/* Lebar penuh di desktop, mengecil & rapi di HP */
 .bsd-wrap {
     width: min(1140px, calc(100% - 40px));
     margin: auto;
 }
 
-/* Slowmo berurutan satu per satu */
+/* Transisi cepat & halus */
 .bsd-slowmo {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translateY(14px);
     transition:
-        opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+        opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     will-change: opacity, transform;
 }
 
@@ -48,11 +49,11 @@
 }
 
 /* =========================================
-   HERO 2 KOLOM
+   HERO 2 KOLOM (DESKTOP) -> 1 KOLOM (HP)
 ========================================= */
 
 .bsd-hero {
-    padding: 85px 0 90px;
+    padding: 80px 0 86px;
     background: var(--dark);
     color: white;
     overflow: hidden;
@@ -104,7 +105,7 @@
     margin: 18px 0 20px;
     color: white;
     font-family: "Outfit", sans-serif;
-    font-size: clamp(46px, 6.2vw, 84px);
+    font-size: clamp(44px, 5.8vw, 78px);
     font-weight: 900;
     line-height: 0.96;
     letter-spacing: -0.055em;
@@ -122,11 +123,18 @@
     line-height: 1.7;
 }
 
+.bsd-hero-cta {
+    margin-top: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
 .bsd-hero-badges {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    margin-top: 26px;
+    margin-top: 22px;
 }
 
 .bsd-hero-badge {
@@ -146,9 +154,10 @@
     align-items: center;
 }
 
+/* Dibesarkan lagi */
 .bsd-hero-card {
-    width: min(400px, 100%);
-    padding: 10px;
+    width: min(500px, 100%);
+    padding: 12px;
     border-radius: 26px;
     border: 1px solid rgba(185, 242, 139, 0.35);
     background: linear-gradient(
@@ -171,7 +180,7 @@
 ========================================= */
 
 .bsd-main {
-    padding: 65px 0 100px;
+    padding: 64px 0 96px;
     background: var(--cream);
 }
 
@@ -183,8 +192,8 @@
 }
 
 .bsd-panel {
-    scroll-margin-top: 96px;
-    padding: clamp(24px, 4vw, 40px);
+    scroll-margin-top: 90px;
+    padding: clamp(24px, 4vw, 38px);
     border: 1px solid var(--border);
     border-radius: 26px;
     background: white;
@@ -290,7 +299,7 @@
     color: var(--dark);
     text-align: left;
     cursor: pointer;
-    transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
 }
 
 .bsd-mode:hover {
@@ -344,10 +353,12 @@
     text-align: center;
 }
 
+/* Dibesarkan lagi */
 .bsd-preview img {
     display: block;
+    width: 100%;
     max-width: 100%;
-    max-height: 340px;
+    max-height: 460px;
     margin: auto auto 12px;
     border-radius: 12px;
     object-fit: contain;
@@ -382,7 +393,7 @@
     font: 800 14px "DM Sans", sans-serif;
     text-decoration: none;
     cursor: pointer;
-    transition: background 0.25s ease, transform 0.2s ease;
+    transition: background 0.2s ease, transform 0.15s ease;
 }
 
 .bsd-button:hover {
@@ -475,7 +486,7 @@
 
 .bsd-showcase {
     display: grid;
-    grid-template-columns: 0.95fr 1.05fr;
+    grid-template-columns: 1.05fr 0.95fr;
     gap: 22px;
     align-items: stretch;
 }
@@ -490,20 +501,22 @@
     justify-content: space-between;
 }
 
+/* Dibesarkan lagi */
 .bsd-scan-stage {
     position: relative;
     border-radius: 16px;
     overflow: hidden;
     background: #091812;
-    min-height: 250px;
+    min-height: 340px;
     display: grid;
     place-items: center;
 }
 
+/* Dibesarkan lagi */
 .bsd-scan-stage img {
     display: block;
     width: 100%;
-    max-height: 290px;
+    max-height: 420px;
     object-fit: cover;
 }
 
@@ -514,7 +527,7 @@
     border-radius: 12px;
     box-shadow: 0 0 0 999px rgba(10, 26, 20, 0.25);
     pointer-events: none;
-    transition: border-color 0.25s ease;
+    transition: border-color 0.2s ease;
 }
 
 .bsd-roi-box.is-retake {
@@ -622,7 +635,7 @@
     width: 0%;
     border-radius: 999px;
     background: linear-gradient(90deg, #76c865 0%, var(--lime) 100%);
-    transition: width 0.55s ease;
+    transition: width 0.35s ease;
 }
 
 .bsd-prob-val {
@@ -753,7 +766,8 @@
     background: var(--dark);
 }
 
-@media (max-width: 900px) {
+/* Tablet ke bawah */
+@media (max-width: 960px) {
     .bsd-hero-grid,
     .bsd-workspace,
     .bsd-showcase {
@@ -761,13 +775,33 @@
     }
 }
 
+/* Saat dibuka di HP: agak kecil & rapi */
 @media (max-width: 700px) {
+    .bsd-wrap {
+        width: calc(100% - 28px);
+    }
+
     .bsd-hero {
-        padding: 65px 0 75px;
+        padding: 56px 0 62px;
+    }
+
+    .bsd-hero h1 {
+        font-size: clamp(34px, 8.5vw, 44px);
+    }
+
+    .bsd-hero p {
+        font-size: 14.5px;
     }
 
     .bsd-main {
         padding: 40px 0 70px;
+    }
+
+    .bsd-panel,
+    .bsd-side-card,
+    .bsd-result {
+        padding: 20px;
+        border-radius: 20px;
     }
 
     .bsd-modes {
@@ -775,7 +809,7 @@
     }
 
     .bsd-prob-row {
-        grid-template-columns: 112px 1fr 58px;
+        grid-template-columns: 120px 1fr 56px;
         gap: 8px;
         font-size: 12px;
     }
@@ -828,6 +862,12 @@
                     panduan edukasi pertolongan pertama.
                 </p>
 
+                <div class="bsd-hero-cta bsd-slowmo" data-initial="true">
+                    <a href="#bsdAnalyze" id="bsdJumpToDetect" class="bsd-button">
+                        Mulai Deteksi ↓
+                    </a>
+                </div>
+
                 <div class="bsd-hero-badges">
                     <span class="bsd-hero-badge bsd-slowmo" data-initial="true">◎ Model CNN 5 Kelas</span>
                     <span class="bsd-hero-badge bsd-slowmo" data-initial="true">◉ Praproses Citra OpenCV</span>
@@ -838,7 +878,7 @@
             <div class="bsd-hero-visual">
                 <div class="bsd-hero-card bsd-slowmo" data-initial="true">
                     <img
-                        src="{{ url_for('static', filename='img/burnscan.png') }}"
+                        src="{{ url_for('static', filename='img/deteksi.png') }}"
                         alt="Pratinjau Deteksi BurnScan"
                     >
                 </div>
@@ -1001,24 +1041,10 @@
                     <div class="bsd-result-actions">
                         <button
                             type="button"
-                            id="bsdDownloadTxt"
-                            class="bsd-button">
-                            Unduh Hasil (.TXT) ↓
-                        </button>
-
-                        <button
-                            type="button"
                             id="bsdPrintReport"
-                            class="bsd-button bsd-button-secondary">
+                            class="bsd-button">
                             Unduh PDF ↓
                         </button>
-
-                        <a class="bsd-button bsd-button-secondary"
-                           id="bsdDownload"
-                           href="#"
-                           hidden>
-                            Unduh PNG ↓
-                        </a>
                     </div>
                 </div>
 
@@ -1028,7 +1054,7 @@
 
                 <div class="bsd-showcase">
 
-                    <!-- SISI KIRI: CITRA & AREA FOKUS -->
+                    <!-- CITRA & AREA FOKUS -->
                     <div class="bsd-scan-frame">
                         <div class="bsd-scan-stage">
                             <img id="bsdResultImage"
@@ -1046,7 +1072,7 @@
                         </div>
                     </div>
 
-                    <!-- SISI KANAN: RINGKASAN & DISTRIBUSI LEVEL 1–3 -->
+                    <!-- RINGKASAN & DISTRIBUSI LEVEL 1–3 -->
                     <div class="bsd-summary-box">
                         <div>
                             <div class="bsd-verdict-label">PREDIKSI TINGKAT LUKA</div>
@@ -1159,6 +1185,7 @@
     const form = $("bsdForm");
     const input = $("bsdFile");
     const analyze = $("bsdAnalyze");
+    const jumpToDetect = $("bsdJumpToDetect");
     const errorBox = $("bsdError");
     const status = $("bsdStatus");
 
@@ -1176,9 +1203,7 @@
     const roiTag = $("bsdRoiTag");
     const labelHeading = $("bsdLabel");
 
-    const downloadTxtBtn = $("bsdDownloadTxt");
     const printReportBtn = $("bsdPrintReport");
-    const downloadButton = $("bsdDownload");
 
     const camera = $("bsdCamera");
     const openCameraButton = $("bsdOpenCamera");
@@ -1190,9 +1215,8 @@
     let stream = null;
     let previewUrl = null;
     let openingCamera = false;
-    let lastAnalysisReport = "";
 
-    const LOW_CONF_THRESHOLD = 85.0;
+    const LOW_CONF_THRESHOLD = 80.0;
 
     const allowed = [
         "image/jpeg",
@@ -1259,7 +1283,6 @@
         }
     };
 
-    // Slowmo satu per satu
     const slowmoEls = [...document.querySelectorAll(".bsd-slowmo")];
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -1272,19 +1295,27 @@
         }, delayMs);
     }
 
+    function revealInputSectionImmediately() {
+        if (!inputSection) return;
+        inputSection.classList.add("is-visible");
+        inputSection.querySelectorAll(".bsd-slowmo").forEach(el => {
+            el.classList.add("is-visible");
+        });
+    }
+
     if (prefersReducedMotion || !("IntersectionObserver" in window)) {
         slowmoEls.forEach(el => el.classList.add("is-visible"));
     } else {
         slowmoEls
             .filter(el => el.dataset.initial === "true")
-            .forEach((el, idx) => triggerSlowmo(el, idx * 140));
+            .forEach((el, idx) => triggerSlowmo(el, idx * 45));
 
         let pendingQueue = [];
         let flushTimer = null;
 
         function flushScrollQueue() {
             flushTimer = null;
-            pendingQueue.forEach((el, idx) => triggerSlowmo(el, idx * 110));
+            pendingQueue.forEach((el, idx) => triggerSlowmo(el, idx * 25));
             pendingQueue = [];
         }
 
@@ -1299,10 +1330,10 @@
                     }
                 });
                 if (pendingQueue.length && !flushTimer) {
-                    flushTimer = window.setTimeout(flushScrollQueue, 40);
+                    flushTimer = window.setTimeout(flushScrollQueue, 15);
                 }
             },
-            { threshold: 0.15, rootMargin: "0px 0px -20px 0px" }
+            { threshold: 0.08, rootMargin: "0px 0px -10px 0px" }
         );
 
         slowmoEls.forEach(el => {
@@ -1368,8 +1399,6 @@
         setStatus("GAMBAR SIAP");
         resultPanel.hidden = true;
         resultPanel.classList.remove("is-visible");
-        downloadButton.hidden = true;
-        lastAnalysisReport = "";
 
         return true;
     }
@@ -1401,8 +1430,6 @@
         resultPanel.hidden = true;
         resultPanel.classList.remove("is-visible");
         warningBanner.hidden = true;
-        downloadButton.hidden = true;
-        lastAnalysisReport = "";
 
         setError("");
         setStatus("SIAP DIGUNAKAN");
@@ -1446,33 +1473,47 @@
         return guide;
     }
 
-    function scrollToInput() {
-        if (inputSection) {
-            inputSection.scrollIntoView({
-                behavior: prefersReducedMotion ? "auto" : "smooth",
-                block: "start"
-            });
-        }
+    function scrollToDetectButton() {
+        revealInputSectionImmediately();
+        const targetEl = analyze || inputSection;
+        if (!targetEl) return;
+
+        const rect = targetEl.getBoundingClientRect();
+        const headerOffset = 120;
+        const targetY = Math.max(0, window.scrollY + rect.top - headerOffset);
+        window.scrollTo({
+            top: targetY,
+            behavior: "auto"
+        });
     }
 
-    document.querySelectorAll("header a, nav a, .navbar a, .nav a").forEach(link => {
-        const text = (link.textContent || "").trim().toLowerCase();
-        const href = link.getAttribute("href") || "";
-        if (text.includes("mulai deteksi") && (href.includes("deteksi") || href.startsWith("#"))) {
-            link.addEventListener("click", event => {
-                if (window.location.pathname.includes("deteksi")) {
+    if (jumpToDetect) {
+        jumpToDetect.addEventListener("click", event => {
+            event.preventDefault();
+            scrollToDetectButton();
+        });
+    }
+
+    document.querySelectorAll("a, button").forEach(el => {
+        if (el === analyze || el === jumpToDetect) return;
+        const text = (el.textContent || "").trim().toLowerCase();
+        const href = (el.getAttribute("href") || "").toLowerCase();
+        if (text.includes("mulai deteksi") || href.includes("deteksi") || href.includes("bsdinputsection") || href.includes("bsdanalyze")) {
+            el.addEventListener("click", event => {
+                const isSamePageAnchor = href.startsWith("#") || href.includes("/deteksi");
+                if (isSamePageAnchor && window.location.pathname.includes("deteksi")) {
                     event.preventDefault();
-                    scrollToInput();
+                    scrollToDetectButton();
                 }
             });
         }
     });
 
-    if (window.location.hash === "#mulai-upload" || window.location.hash === "#bsdInputSection") {
-        scrollToInput();
+    if (["#mulai-upload", "#bsdInputSection", "#bsdAnalyze"].includes(window.location.hash)) {
+        scrollToDetectButton();
     } else if (window.location.hash === "#mulai-kamera") {
-        scrollToInput();
-        setTimeout(() => openCamera(), 220);
+        scrollToDetectButton();
+        setTimeout(() => openCamera(), 100);
     }
 
     chooseFile.addEventListener("click", () => input.click());
@@ -1589,20 +1630,7 @@
 
     window.addEventListener("pagehide", stopCamera);
 
-    // UNDUH HASIL TXT & PDF LANGSUNG
-
-    downloadTxtBtn.addEventListener("click", () => {
-        if (!lastAnalysisReport) return;
-        const blob = new Blob([lastAnalysisReport], { type: "text/plain;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = `hasil-burnscan-${Date.now()}.txt`;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        URL.revokeObjectURL(url);
-    });
+    // UNDUH HASIL PDF LANGSUNG
 
     printReportBtn.addEventListener("click", async () => {
         const file = input.files[0];
@@ -1656,7 +1684,7 @@
         const validationError = validate(file);
         if (validationError) {
             setError(validationError);
-            scrollToInput();
+            scrollToDetectButton();
             return;
         }
 
@@ -1739,36 +1767,14 @@
             $("bsdBarL3").style.width = `${probs.Level_3}%`;
             $("bsdValL3").textContent = `${probs.Level_3.toFixed(1)}%`;
 
-            const guide = renderEducation(kelasKey, data.edukasi || "", needsRetake);
-
-            lastAnalysisReport = [
-                "=== RINGKASAN HASIL ANALISIS BURNSCAN ===",
-                `Waktu Analisis   : ${new Date().toLocaleString("id-ID")}`,
-                `Nama File        : ${file.name}`,
-                `Prediksi Luka    : ${labelText}`,
-                `Tingkat Keyakinan: ${confFormatted}`,
-                "",
-                "Distribusi Probabilitas (Level 1–3):",
-                `- Level 1 (Ringan) : ${probs.Level_1.toFixed(1)}%`,
-                `- Level 2 (Sedang) : ${probs.Level_2.toFixed(1)}%`,
-                `- Level 3 (Berat)  : ${probs.Level_3.toFixed(1)}%`,
-                warningText ? `\nPeringatan       : ${warningText}` : "",
-                "",
-                `${guide.title} (${guide.badge}):`,
-                needsRetake ? "Silakan ambil ulang foto yang berupa kulit." : (data.edukasi || guide.intro),
-                ...guide.steps.map((s, idx) => `${idx + 1}. ${s}`),
-                "",
-                "Catatan: BurnScan merupakan prototipe penelitian dan bukan pengganti diagnosis medis."
-            ].filter(Boolean).join("\n");
-
-            downloadButton.hidden = false;
+            renderEducation(kelasKey, data.edukasi || "", needsRetake);
 
             resultPanel.hidden = false;
             triggerSlowmo(resultPanel);
             setStatus(needsRetake ? "PERLU FOTO ULANG" : "ANALISIS SELESAI");
 
             resultPanel.scrollIntoView({
-                behavior: prefersReducedMotion ? "auto" : "smooth",
+                behavior: "auto",
                 block: "start"
             });
 
@@ -1780,144 +1786,6 @@
             analyze.disabled = false;
             analyze.textContent = "Mulai Deteksi ↗";
         }
-    });
-
-    // ==========================================
-    // DOWNLOAD HASIL ANALISIS DALAM FORMAT PNG
-    // ==========================================
-
-    downloadButton.addEventListener("click", function (event) {
-        event.preventDefault();
-
-        const photo = $("bsdPreviewImage");
-
-        if (!photo || !photo.complete || !photo.naturalWidth) {
-            setError("Foto hasil analisis tidak ditemukan.");
-            return;
-        }
-
-        const exportCanvas = document.createElement("canvas");
-        const ctx = exportCanvas.getContext("2d");
-
-        exportCanvas.width = 1100;
-        exportCanvas.height = 1420;
-
-        // Background
-        ctx.fillStyle = "#f6f8f1";
-        ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
-
-        // Header
-        ctx.fillStyle = "#10281f";
-        ctx.fillRect(0, 0, 1100, 170);
-
-        ctx.fillStyle = "#b9f28b";
-        ctx.font = "bold 46px Arial";
-        ctx.fillText("BURNSCAN", 70, 82);
-
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "22px Arial";
-        ctx.fillText("HASIL ANALISIS CITRA LUKA BAKAR (CNN 5 KELAS)", 70, 124);
-
-        // Judul foto
-        ctx.fillStyle = "#10281f";
-        ctx.font = "bold 28px Arial";
-        ctx.fillText("FOTO YANG DIANALISIS", 70, 225);
-
-        const maxW = 960;
-        const maxH = 420;
-        const scale = Math.min(maxW / photo.naturalWidth, maxH / photo.naturalHeight);
-        const imgW = photo.naturalWidth * scale;
-        const imgH = photo.naturalHeight * scale;
-        const imgX = (1100 - imgW) / 2;
-        const imgY = 250 + (maxH - imgH) / 2;
-
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(55, 245, 990, 440);
-        ctx.drawImage(photo, imgX, imgY, imgW, imgH);
-
-        // Informasi hasil CNN
-        ctx.fillStyle = "#10281f";
-        ctx.font = "bold 30px Arial";
-        ctx.fillText("RINGKASAN PREDIKSI CNN", 70, 740);
-
-        const results = [
-            ["Prediksi", $("bsdLabel").textContent],
-            ["Keyakinan Utama", $("bsdConfidence").textContent],
-            ["Kategori Model", $("bsdClass").textContent],
-            ["Level 1 (Ringan)", $("bsdValL1").textContent],
-            ["Level 2 (Sedang)", $("bsdValL2").textContent],
-            ["Level 3 (Berat)", $("bsdValL3").textContent]
-        ];
-
-        let y = 795;
-        results.forEach(([label, value]) => {
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(65, y - 32, 970, 56);
-
-            ctx.fillStyle = "#3e5345";
-            ctx.font = "22px Arial";
-            ctx.fillText(label, 90, y + 4);
-
-            ctx.fillStyle = "#10281f";
-            ctx.font = "bold 22px Arial";
-            ctx.fillText(String(value || "—"), 480, y + 4);
-
-            y += 68;
-        });
-
-        // Edukasi
-        ctx.fillStyle = "#10281f";
-        ctx.font = "bold 28px Arial";
-        ctx.fillText("PANDUAN EDUKASI / P3K", 70, 1225);
-
-        ctx.fillStyle = "#243c2e";
-        ctx.font = "21px Arial";
-
-        const education = $("bsdEducation").textContent || "";
-        const words = education.split(/\s+/);
-        let line = "";
-        let textY = 1265;
-
-        words.forEach(word => {
-            const testLine = line + word + " ";
-            if (ctx.measureText(testLine).width > 950) {
-                ctx.fillText(line, 70, textY);
-                line = word + " ";
-                textY += 30;
-            } else {
-                line = testLine;
-            }
-        });
-        if (line.trim()) {
-            ctx.fillText(line, 70, textY);
-        }
-
-        // Disclaimer
-        ctx.fillStyle = "#568263";
-        ctx.font = "18px Arial";
-        ctx.fillText(
-            "Prediksi AI bersifat edukatif dan bukan pengganti diagnosis tenaga kesehatan.",
-            70,
-            1385
-        );
-
-        exportCanvas.toBlob(function (blob) {
-            if (!blob) {
-                setError("Gagal membuat gambar hasil PNG.");
-                return;
-            }
-
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `burnscan-hasil-${Date.now()}.png`;
-
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-        }, "image/png");
     });
 
 })();

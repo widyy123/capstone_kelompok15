@@ -2,10 +2,12 @@
 venv/
 __pycache__/
 *.py[cod]
+.env
+*.zip
+*.h5
+burnscan.db
 dataset/
+dataset_bersih/
 model_lama/
 hasil_evaluasi/
-*.h5
-*.keras
-*.zip
-burnscan.db
+model/burn_cnn_backup_*.keras

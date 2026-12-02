@@ -1,4 +1,5 @@
 import json
+import os
 import sqlite3
 from datetime import datetime
 from io import BytesIO
@@ -11,6 +12,13 @@ from fpdf import FPDF
 from PIL import Image, ImageOps, UnidentifiedImageError
 from werkzeug.exceptions import RequestEntityTooLarge
 
+try:
+    import psycopg2
+    from psycopg2.extras import RealDictCursor
+except ImportError:
+    psycopg2 = None
+    RealDictCursor = None
+
 # ============================================
 # 1. KONFIGURASI BURNSCAN (3 KELAS)
 # ============================================
@@ -21,10 +29,14 @@ MODEL_DIR = BASE_DIR / "model"
 MODEL_PATH = MODEL_DIR / "burn_cnn.keras"
 LABEL_PATH = MODEL_DIR / "labels.json"
 DATABASE_PATH = BASE_DIR / "burnscan.db"
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 
 IMAGE_SIZE = (224, 224)
 MAX_FILE_SIZE = 5 * 1024 * 1024
-LOW_CONF_THRESHOLD = 85.0
+LOW_CONF_THRESHOLD = 80.0
+MIN_BRIGHTNESS = 75.0
+MIN_SHARPNESS = 6.5
+MIN_SKIN_RATIO = 0.15
 
 EXPECTED_CLASSES = [
     "Level_1",
@@ -46,8 +58,23 @@ class_names = None
 
 
 # ============================================
-# 2. DATABASE RIWAYAT
+# 2. DATABASE RIWAYAT (NEON POSTGRESQL / SQLITE LOKAL)
 # ============================================
+
+def _use_postgres():
+    return bool(DATABASE_URL)
+
+
+def _get_pg_connection():
+    if psycopg2 is None:
+        raise RuntimeError(
+            "Paket psycopg2-binary belum terpasang untuk koneksi DATABASE_URL."
+        )
+    db_url = DATABASE_URL
+    if db_url.startswith("postgres://"):
+        db_url = db_url.replace("postgres://", "postgresql://", 1)
+    return psycopg2.connect(db_url)
+
 
 def _table_has_column(conn, table_name, column_name):
     cursor = conn.execute(f"PRAGMA table_info({table_name})")
@@ -55,21 +82,57 @@ def _table_has_column(conn, table_name, column_name):
 
 
 def init_database():
-    with sqlite3.connect(DATABASE_PATH) as conn:
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS riwayat (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                nama_file TEXT NOT NULL,
-                kelas TEXT NOT NULL,
-                label TEXT NOT NULL,
-                confidence REAL NOT NULL,
-                tanggal TEXT NOT NULL
-            )
-        """)
+    if _use_postgres():
+        with _get_pg_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS riwayat (
+                        id SERIAL PRIMARY KEY,
+                        nama_file TEXT NOT NULL,
+                        kelas TEXT NOT NULL,
+                        label TEXT NOT NULL,
+                        confidence REAL NOT NULL,
+                        tanggal TEXT NOT NULL
+                    )
+                """)
+            conn.commit()
+    else:
+        with sqlite3.connect(DATABASE_PATH) as conn:
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS riwayat (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    nama_file TEXT NOT NULL,
+                    kelas TEXT NOT NULL,
+                    label TEXT NOT NULL,
+                    confidence REAL NOT NULL,
+                    tanggal TEXT NOT NULL
+                )
+            """)
 
 
 def save_history(filename, prediction):
     tanggal_now = datetime.now().isoformat(timespec="seconds")
+    if _use_postgres():
+        with _get_pg_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    INSERT INTO riwayat (nama_file, kelas, label, confidence, tanggal)
+                    VALUES (%s, %s, %s, %s, %s)
+                    RETURNING id
+                    """,
+                    (
+                        filename,
+                        prediction["kelas"],
+                        prediction["label"],
+                        prediction["confidence"],
+                        tanggal_now,
+                    ),
+                )
+                row_id = cur.fetchone()[0]
+            conn.commit()
+            return row_id
+
     with sqlite3.connect(DATABASE_PATH) as conn:
         has_hue = _table_has_column(conn, "riwayat", "hue")
         has_sat = _table_has_column(conn, "riwayat", "saturation")
@@ -252,13 +315,6 @@ def read_uploaded_image(upload):
 # ============================================
 
 def preprocess_image(image):
-    """
-    Training & evaluasi:
-    1. RGB
-    2. Resize 224x224
-    3. float32 dibagi 255.0
-    (Rescaling ke -1..1 untuk MobileNetV2 sudah ada di dalam model)
-    """
     resized = image.resize(IMAGE_SIZE, Image.Resampling.BILINEAR)
     image_array = np.asarray(resized, dtype=np.float32) / 255.0
     return np.expand_dims(image_array, axis=0)
@@ -311,21 +367,59 @@ EDUKASI = {
 
 
 # ============================================
-# 8. PREDIKSI CNN
+# 8. PREDIKSI CNN & VALIDASI KUALITAS CITRA
 # ============================================
+
+def _image_quality_metrics(image):
+    gray = np.asarray(
+        image.convert("L").resize((128, 128), Image.Resampling.BILINEAR),
+        dtype=np.float32,
+    )
+    mean_brightness = float(np.mean(gray))
+    gx = np.diff(gray, axis=1)
+    gy = np.diff(gray, axis=0)
+    sharpness = float(np.sqrt(np.mean(gx ** 2) + np.mean(gy ** 2)))
+
+    ycbcr = np.asarray(
+        image.convert("YCbCr").resize((128, 128), Image.Resampling.BILINEAR),
+        dtype=np.float32,
+    )
+    cb = ycbcr[:, :, 1]
+    cr = ycbcr[:, :, 2]
+    skin_mask = (cb >= 77.0) & (cb <= 127.0) & (cr >= 133.0) & (cr <= 173.0)
+    skin_ratio = float(np.mean(skin_mask))
+
+    return {
+        "brightness": mean_brightness,
+        "sharpness": sharpness,
+        "skin_ratio": skin_ratio,
+    }
+
 
 def predict_image(image):
     model = load_burnscan_model()
     processed = preprocess_image(image)
     predictions = model.predict(processed, verbose=0)
 
-    probabilities = np.asarray(predictions[0], dtype=np.float32)
+    probabilities = np.asarray(predictions[0], dtype=np.float32).copy()
 
     if len(probabilities) != len(class_names):
         raise RuntimeError("Jumlah probabilitas tidak sesuai jumlah kelas model.")
 
     if not np.all(np.isfinite(probabilities)):
         raise RuntimeError("Output prediksi model tidak valid.")
+
+    metrics = _image_quality_metrics(image)
+    is_poor_image = (
+        metrics["brightness"] < MIN_BRIGHTNESS
+        or metrics["sharpness"] < MIN_SHARPNESS
+    )
+    is_not_skin = metrics["skin_ratio"] < MIN_SKIN_RATIO
+
+    if is_not_skin:
+        probabilities = probabilities * 0.25
+    elif is_poor_image:
+        probabilities = probabilities * 0.45
 
     predicted_index = int(np.argmax(probabilities))
     predicted_class = class_names[predicted_index]
@@ -351,18 +445,32 @@ def predict_image(image):
         "label": LABELS[predicted_class],
         "confidence": confidence,
         "semua_prediksi": burn_predictions,
+        "is_poor_image": is_poor_image,
+        "is_not_skin": is_not_skin,
     }
 
 
 def evaluate_ui_status(cnn_result):
     kelas = cnn_result["kelas"]
     confidence = cnn_result["confidence"]
+    is_poor_image = bool(cnn_result.get("is_poor_image", False))
+    is_not_skin = bool(cnn_result.get("is_not_skin", False))
 
     is_low_conf = confidence < LOW_CONF_THRESHOLD
-    needs_retake = is_low_conf
+    needs_retake = is_low_conf or is_poor_image or is_not_skin
 
     warning_msg = None
-    if is_low_conf:
+    if is_poor_image:
+        warning_msg = (
+            "Pencahayaan terlalu redup atau gambar kurang tajam. "
+            "Silakan ambil ulang foto area kulit di tempat terang."
+        )
+    elif is_not_skin:
+        warning_msg = (
+            "Area kulit tidak terdeteksi secara jelas pada gambar sehingga tingkat keyakinan diturunkan. "
+            "Silakan ambil ulang foto yang fokus pada area kulit."
+        )
+    elif is_low_conf:
         warning_msg = (
             f"Keyakinan prediksi {confidence:.2f}% (< {LOW_CONF_THRESHOLD:.0f}%). "
             "Silakan ambil ulang foto area kulit dengan pencahayaan yang lebih jelas."
@@ -652,6 +760,17 @@ def api_status():
 
 @app.route("/api/riwayat")
 def api_riwayat():
+    if _use_postgres():
+        with _get_pg_connection() as conn:
+            with conn.cursor(cursor_factory=RealDictCursor) as cur:
+                cur.execute("""
+                    SELECT * FROM riwayat
+                    ORDER BY id DESC
+                    LIMIT 100
+                """)
+                rows = [dict(row) for row in cur.fetchall()]
+        return jsonify({"success": True, "riwayat": rows})
+
     with sqlite3.connect(DATABASE_PATH) as conn:
         conn.row_factory = sqlite3.Row
         rows = conn.execute("""
@@ -672,12 +791,18 @@ def api_riwayat():
 
 @app.route("/api/hasil/<int:record_id>/unduh")
 def unduh_hasil(record_id):
-    with sqlite3.connect(DATABASE_PATH) as conn:
-        conn.row_factory = sqlite3.Row
-        row = conn.execute(
-            "SELECT * FROM riwayat WHERE id = ?",
-            (record_id,),
-        ).fetchone()
+    if _use_postgres():
+        with _get_pg_connection() as conn:
+            with conn.cursor(cursor_factory=RealDictCursor) as cur:
+                cur.execute("SELECT * FROM riwayat WHERE id = %s", (record_id,))
+                row = cur.fetchone()
+    else:
+        with sqlite3.connect(DATABASE_PATH) as conn:
+            conn.row_factory = sqlite3.Row
+            row = conn.execute(
+                "SELECT * FROM riwayat WHERE id = ?",
+                (record_id,),
+            ).fetchone()
 
     if row is None:
         return jsonify({
@@ -718,8 +843,10 @@ def handle_large_file(error):
 # ============================================
 
 if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 5000))
+    debug_mode = os.environ.get("FLASK_DEBUG", "0") == "1"
     app.run(
-        host="127.0.0.1",
-        port=5000,
-        debug=True,
+        host="0.0.0.0",
+        port=port,
+        debug=debug_mode,
     )

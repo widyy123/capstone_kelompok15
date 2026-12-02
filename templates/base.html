@@ -38,6 +38,12 @@
             --brand-cream: #F6F8F1;
         }
 
+        html,
+        body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
         #burnscanHeader,
         #burnscanHeader *,
         #burnscanFooter,
@@ -325,6 +331,7 @@
 
             #burnscanHeader .burnscan-navbar {
                 min-height: 74px !important;
+                width: calc(100% - 28px) !important;
             }
 
             #burnscanHeader .burnscan-brand {
@@ -455,7 +462,7 @@
 
             font-family: 'Outfit', sans-serif;
 
-            font-size: clamp(42px, 5vw, 74px);
+            font-size: clamp(38px, 5vw, 74px);
             font-weight: 900;
 
             letter-spacing: -0.055em;
@@ -587,6 +594,10 @@
 
             #burnscanFooter {
                 padding-top: 65px;
+            }
+
+            #burnscanFooter .burnscan-footer-inner {
+                width: calc(100% - 28px);
             }
 
             #burnscanFooter .burnscan-footer-cta {
@@ -831,7 +842,7 @@
 
             <!-- CTA BUTTON -->
 
-            <a href="{{ url_for('deteksi') }}"
+            <a href="{{ url_for('deteksi') }}#bsdInputSection"
                class="burnscan-nav-cta">
 
                 Mulai Deteksi
@@ -898,7 +909,7 @@
 
                 </div>
 
-                <a href="{{ url_for('deteksi') }}"
+                <a href="{{ url_for('deteksi') }}#bsdInputSection"
                    class="burnscan-footer-button">
 
                     Mulai Deteksi ↗

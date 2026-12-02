@@ -1,0 +1,7 @@
+flask
+tensorflow-cpu
+numpy
+pillow
+fpdf2
+gunicorn
+psycopg2-binary
