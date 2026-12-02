@@ -1,0 +1,278 @@
+[
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_1\\0_first_degree_0071.jpg",
+        "actual": "Level_1",
+        "predicted": "Level_2",
+        "confidence": 0.688934326171875
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_1\\0_first_degree_0229.jpg",
+        "actual": "Level_1",
+        "predicted": "Level_2",
+        "confidence": 0.7332043051719666
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_1\\0_first_degree_0302.jpg",
+        "actual": "Level_1",
+        "predicted": "Level_2",
+        "confidence": 0.726120114326477
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_1\\0_first_degree_0332.jpg",
+        "actual": "Level_1",
+        "predicted": "Level_2",
+        "confidence": 0.5278241634368896
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_1\\0_first_degree_0448.jpg",
+        "actual": "Level_1",
+        "predicted": "Level_2",
+        "confidence": 0.5509384870529175
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_1\\0_first_degree_0456.jpg",
+        "actual": "Level_1",
+        "predicted": "Level_2",
+        "confidence": 0.7126630544662476
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_2\\1_second_degree_0019.jpg",
+        "actual": "Level_2",
+        "predicted": "Level_1",
+        "confidence": 0.9068335890769958
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_2\\1_second_degree_0022.jpg",
+        "actual": "Level_2",
+        "predicted": "Level_1",
+        "confidence": 0.9826377630233765
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_2\\1_second_degree_0055.jpg",
+        "actual": "Level_2",
+        "predicted": "Level_1",
+        "confidence": 0.83198082447052
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_2\\1_second_degree_0059.jpg",
+        "actual": "Level_2",
+        "predicted": "Level_1",
+        "confidence": 0.5005155801773071
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_2\\1_second_degree_0091.jpg",
+        "actual": "Level_2",
+        "predicted": "Level_1",
+        "confidence": 0.7931944131851196
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_2\\1_second_degree_0100.jpg",
+        "actual": "Level_2",
+        "predicted": "Level_3",
+        "confidence": 0.586052417755127
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_2\\1_second_degree_0133.jpg",
+        "actual": "Level_2",
+        "predicted": "Level_1",
+        "confidence": 0.48054999113082886
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_2\\1_second_degree_0142.jpg",
+        "actual": "Level_2",
+        "predicted": "Level_1",
+        "confidence": 0.5777785778045654
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_2\\1_second_degree_0169.jpg",
+        "actual": "Level_2",
+        "predicted": "Level_3",
+        "confidence": 0.7531900405883789
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_2\\1_second_degree_0186.jpg",
+        "actual": "Level_2",
+        "predicted": "Level_1",
+        "confidence": 0.7688944339752197
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_2\\1_second_degree_0222.jpg",
+        "actual": "Level_2",
+        "predicted": "Level_1",
+        "confidence": 0.7871796488761902
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_2\\1_second_degree_0274.jpg",
+        "actual": "Level_2",
+        "predicted": "Level_1",
+        "confidence": 0.8358385562896729
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_2\\1_second_degree_0295.jpg",
+        "actual": "Level_2",
+        "predicted": "Level_1",
+        "confidence": 0.5514039993286133
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_2\\1_second_degree_0328.jpg",
+        "actual": "Level_2",
+        "predicted": "Level_1",
+        "confidence": 0.5478596091270447
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_2\\1_second_degree_0368.jpg",
+        "actual": "Level_2",
+        "predicted": "Level_1",
+        "confidence": 0.9674102067947388
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_2\\1_second_degree_0373.jpg",
+        "actual": "Level_2",
+        "predicted": "Level_1",
+        "confidence": 0.6251487731933594
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_2\\1_second_degree_0377.jpg",
+        "actual": "Level_2",
+        "predicted": "Level_1",
+        "confidence": 0.9075381755828857
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_2\\1_second_degree_0395.jpg",
+        "actual": "Level_2",
+        "predicted": "Level_1",
+        "confidence": 0.9614629745483398
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_2\\1_second_degree_0402.jpg",
+        "actual": "Level_2",
+        "predicted": "Level_1",
+        "confidence": 0.7764121294021606
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_2\\input_file_79.png",
+        "actual": "Level_2",
+        "predicted": "Level_1",
+        "confidence": 0.5430583357810974
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_2\\input_file_8.png",
+        "actual": "Level_2",
+        "predicted": "Level_1",
+        "confidence": 0.5327522158622742
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_2\\input_file_85.png",
+        "actual": "Level_2",
+        "predicted": "Level_1",
+        "confidence": 0.5130698084831238
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_2\\input_file_88.png",
+        "actual": "Level_2",
+        "predicted": "Level_1",
+        "confidence": 0.5175491571426392
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_2\\input_file_89.png",
+        "actual": "Level_2",
+        "predicted": "Level_1",
+        "confidence": 0.5435591340065002
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_2\\input_file_9.png",
+        "actual": "Level_2",
+        "predicted": "Level_1",
+        "confidence": 0.5229730606079102
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_3\\2_third_degree_0027.jpg",
+        "actual": "Level_3",
+        "predicted": "Level_2",
+        "confidence": 0.7708063125610352
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_3\\2_third_degree_0030.jpg",
+        "actual": "Level_3",
+        "predicted": "Level_2",
+        "confidence": 0.8107097148895264
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_3\\2_third_degree_0043.jpg",
+        "actual": "Level_3",
+        "predicted": "Level_1",
+        "confidence": 0.5910214781761169
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_3\\2_third_degree_0060.jpg",
+        "actual": "Level_3",
+        "predicted": "Level_2",
+        "confidence": 0.715166449546814
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_3\\2_third_degree_0152.jpg",
+        "actual": "Level_3",
+        "predicted": "Level_2",
+        "confidence": 0.5497927069664001
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_3\\2_third_degree_0155.jpg",
+        "actual": "Level_3",
+        "predicted": "Level_2",
+        "confidence": 0.7108271718025208
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_3\\2_third_degree_0156.jpg",
+        "actual": "Level_3",
+        "predicted": "Level_2",
+        "confidence": 0.7975795269012451
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_3\\2_third_degree_0213.jpg",
+        "actual": "Level_3",
+        "predicted": "Level_2",
+        "confidence": 0.5327293872833252
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_3\\2_third_degree_0219.jpg",
+        "actual": "Level_3",
+        "predicted": "Level_2",
+        "confidence": 0.7017415761947632
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_3\\2_third_degree_0285.jpg",
+        "actual": "Level_3",
+        "predicted": "Level_1",
+        "confidence": 0.4685037136077881
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_3\\2_third_degree_0288.jpg",
+        "actual": "Level_3",
+        "predicted": "Level_2",
+        "confidence": 0.9710787534713745
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_3\\2_third_degree_0291.jpg",
+        "actual": "Level_3",
+        "predicted": "Level_2",
+        "confidence": 0.7974482774734497
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_3\\2_third_degree_0305.jpg",
+        "actual": "Level_3",
+        "predicted": "Level_1",
+        "confidence": 0.5289762020111084
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_3\\2_third_degree_0312.jpg",
+        "actual": "Level_3",
+        "predicted": "Level_1",
+        "confidence": 0.6387118697166443
+    },
+    {
+        "image": "D:\\kelompok_15_capstone\\capstone_kelompok15\\dataset\\test\\Level_3\\2_third_degree_0322.jpg",
+        "actual": "Level_3",
+        "predicted": "Level_2",
+        "confidence": 0.8404001593589783
+    }
+]

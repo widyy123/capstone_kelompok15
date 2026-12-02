@@ -1,0 +1,9 @@
+              precision    recall  f1-score   support
+
+     Level_1     0.7143    0.7143    0.7143        49
+     Level_2     0.6774    0.7000    0.6885        60
+     Level_3     0.8421    0.8000    0.8205        40
+
+    accuracy                         0.7315       149
+   macro avg     0.7446    0.7381    0.7411       149
+weighted avg     0.7338    0.7315    0.7324       149

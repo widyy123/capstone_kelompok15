@@ -1,0 +1,16 @@
+* [33ma80a90a[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mredesign-ui-ux-burnscan[m[33m)[m Update kode capstone kelompok 15
+* [33m06f8bc3[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m Update kontribusi pengembangan aplikasi BurnScan
+* [33m7818afc[m[33m ([m[1;32mmain[m[33m)[m Update README.md
+* [33ma2ec8c0[m Update UI/UX dan styling BurnScan
+*   [33m8bb76ad[m Merge pull request #2 from widyy123/update-readme-kontribusi
+[32m|[m[33m\[m  
+[32m|[m * [33m9a0a760[m[33m ([m[1;31morigin/update-readme-kontribusi[m[33m, [m[1;32mupdate-readme-kontribusi[m[33m)[m Update README kontribusi Widya dan Alfi
+[32m|[m[32m/[m  
+[32m|[m *   [33ma32ab91[m[33m ([m[1;35mrefs/stash[m[33m)[m On fitur-cnn-5-kelas: Cadangan perubahan README Alfi
+[32m|[m [34m|[m[35m\[m  
+[32m|[m [34m|[m * [33mb40ab1e[m index on fitur-cnn-5-kelas: 4073ec7 Memperbarui README dengan kontribusi pengembangan CNN 5 kelas
+[32m|[m [34m|[m[34m/[m  
+[32m|[m * [33m4073ec7[m[33m ([m[1;31morigin/fitur-cnn-5-kelas[m[33m, [m[1;32mfitur-cnn-5-kelas[m[33m)[m Memperbarui README dengan kontribusi pengembangan CNN 5 kelas
+[32m|[m [35m|[m * [33m81b5d2f[m[33m ([m[1;31morigin/revert-1-fitur-cnn-5-kelas[m[33m)[m Revert "Update CNN BurnScan menjadi 5 kelas"
+[32m|[m [35m|[m[32m/[m  
+[32m|[m[32m/[m[35m|[m   

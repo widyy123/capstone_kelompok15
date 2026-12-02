@@ -1,0 +1,85 @@
+{
+    "architecture": "MobileNetV2",
+    "model_version": "V4",
+    "selected_stage": "fine",
+    "class_names": [
+        "Level_1",
+        "Level_2",
+        "Level_3"
+    ],
+    "image_size": [
+        224,
+        224
+    ],
+    "input_color": "RGB",
+    "input_range": "-1-1 (mobilenet_preprocess)",
+    "hsv_used": false,
+    "batch_size": 16,
+    "label_smoothing": 0.02,
+    "fine_tune_layers": 65,
+    "use_tta_eval": true,
+    "target_accuracy": 0.85,
+    "best_head_validation_accuracy": 0.6301887035369873,
+    "best_fine_validation_accuracy": 0.6603773832321167,
+    "best_head_validation_loss": 0.9225109219551086,
+    "best_fine_validation_loss": 0.846937358379364,
+    "selected_validation_accuracy": 0.6603773832321167,
+    "selected_validation_loss": 0.9215747714042664,
+    "test_accuracy": 0.6912751677852349,
+    "test_loss": 0.7248054108025362,
+    "balanced_accuracy": 0.6952947845804989,
+    "classification_report": {
+        "Level_1": {
+            "precision": 0.6142857142857143,
+            "recall": 0.8775510204081632,
+            "f1-score": 0.7226890756302521,
+            "support": 49.0
+        },
+        "Level_2": {
+            "precision": 0.6730769230769231,
+            "recall": 0.5833333333333334,
+            "f1-score": 0.625,
+            "support": 60.0
+        },
+        "Level_3": {
+            "precision": 0.9259259259259259,
+            "recall": 0.625,
+            "f1-score": 0.746268656716418,
+            "support": 40.0
+        },
+        "accuracy": 0.6912751677852349,
+        "macro avg": {
+            "precision": 0.737762854429521,
+            "recall": 0.6952947845804989,
+            "f1-score": 0.6979859107822234,
+            "support": 149.0
+        },
+        "weighted avg": {
+            "precision": 0.7216218283332377,
+            "recall": 0.6912751677852349,
+            "f1-score": 0.6896812817083159,
+            "support": 149.0
+        }
+    },
+    "confusion_matrix": [
+        [
+            43,
+            6,
+            0
+        ],
+        [
+            23,
+            35,
+            2
+        ],
+        [
+            4,
+            11,
+            25
+        ]
+    ],
+    "confidence_threshold": 0.85,
+    "accepted_predictions": 62,
+    "coverage": 0.4161073825503356,
+    "accepted_accuracy": 0.9032258064516129
+}
